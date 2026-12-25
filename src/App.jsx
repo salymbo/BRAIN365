@@ -1659,6 +1659,12 @@ function App() {
 }
 
 function DashboardApp({ session, onLogout, syncStatus, syncError }) {
+  const [todayLabel, setTodayLabel] = useState(() => new Intl.DateTimeFormat('fr-TN', { timeZone: 'Africa/Tunis', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date()))
+  useEffect(() => {
+    const updateDate = () => setTodayLabel(new Intl.DateTimeFormat('fr-TN', { timeZone: 'Africa/Tunis', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date()))
+    const timer = window.setInterval(updateDate, 60000)
+    return () => window.clearInterval(timer)
+  }, [])
   const [activePage, setActivePage] = useState('Vue générale')
   const [backupImportStatus, setBackupImportStatus] = useState('')
   const [backupImporting, setBackupImporting] = useState(false)
@@ -1735,7 +1741,7 @@ function DashboardApp({ session, onLogout, syncStatus, syncError }) {
       <main className="main-area">
         <header className="topbar">
           <div className="breadcrumb">SOTUTRASM <span>/</span> <b>{activePage}</b></div>
-          <div className="top-actions"><span className={`cloud-sync-status ${syncStatus}`} title={syncError || undefined} aria-label={syncError ? `Synchronisation en erreur : ${syncError}` : undefined}><i />{syncStatus === 'syncing' ? 'Synchronisation…' : syncStatus === 'error' ? 'Synchronisation en erreur' : 'Données partagées'}</span><span className="today">Mercredi 4 novembre 2026</span><button className="icon-button" aria-label="Notifications">♧<i /></button><div className="avatar small">SB</div></div>
+          <div className="top-actions"><span className={`cloud-sync-status ${syncStatus}`} title={syncError || undefined} aria-label={syncError ? `Synchronisation en erreur : ${syncError}` : undefined}><i />{syncStatus === 'syncing' ? 'Synchronisation…' : syncStatus === 'error' ? `Synchronisation en erreur${syncError ? ' · ' + syncError : ''}` : 'Données partagées'}</span><span className="today">{todayLabel.charAt(0).toLocaleUpperCase('fr') + todayLabel.slice(1)}</span><button className="icon-button" aria-label="Notifications">♧<i /></button><div className="avatar small">SB</div></div>
         </header>
 
         {activePage === 'Carburant' ? <FuelModule /> : activePage === 'Parc matériel' ? <FleetModule /> : activePage === 'Enrochement' ? <EnrochementModule /> : activePage === 'Béton' || activePage === 'Huiles' ? <OperationsLedger key={activePage} category={activePage} /> : activePage === 'Compteurs horaires' ? <HourMeterModule /> : <div className="page-content">

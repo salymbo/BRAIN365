@@ -158,7 +158,7 @@ export function startLocalStorageSync(session, onStatus) {
         ? await fetch(`${TABLE_URL}?key=eq.${encodeURIComponent(key)}`, { method: 'DELETE', headers: headers(currentSession.access_token), keepalive: true })
         : await fetch(`${TABLE_URL}?on_conflict=key`, {
           method: 'POST', headers: { ...headers(currentSession.access_token), Prefer: 'resolution=merge-duplicates,return=minimal' },
-          body: JSON.stringify([{ key, value }]), keepalive: true,
+          body: JSON.stringify([{ key, value }]),
         })
       await readResponse(response)
       const pending = readPending()
