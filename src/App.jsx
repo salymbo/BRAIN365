@@ -1426,10 +1426,10 @@ const ledgerConfigs = {
     quantityAliases: ['volume', 'quantite', 'quantitem3', 'm3', 'volumem3', 'tonnage'],
     fields: [
       { name: 'date', label: 'Date', type: 'date', required: true },
-      { name: 'product', label: 'Type de béton', required: true, placeholder: 'Ex. B25, B30…' },
+      { name: 'product', label: 'Type de béton', required: true, options: concreteTypes },
       { name: 'quantity', label: 'Volume (m³)', type: 'number', required: true, placeholder: 'Ex. 8,5' },
       { name: 'site', label: 'Chantier', placeholder: 'Nom du chantier' },
-      { name: 'supplier', label: 'Fournisseur', placeholder: 'Nom du fournisseur' },
+      { name: 'supplier', label: 'Fournisseur', options: concreteSuppliers },
       { name: 'reference', label: 'Bon de livraison', placeholder: 'N° du bon' },
     ],
   },
@@ -1564,7 +1564,7 @@ function OperationsLedger({ category }) {
     <section className="panel enrochement-entry-panel ledger-entry-panel">
       <div className="panel-header"><div><h2>{editingId ? 'Modifier une opération' : config.entryTitle}</h2><p>Saisis une opération ou importe les lignes d’un fichier CSV.</p></div></div>
       <form className="enrochement-entry-form" key={editingId || 'new'} onSubmit={saveEntry}>
-        {config.fields.map((field) => <label key={field.name}>{field.label}<input name={field.name} type={field.type || 'text'} min={field.type === 'number' ? '0.001' : undefined} step={field.type === 'number' ? '0.001' : undefined} placeholder={field.placeholder} defaultValue={editingRecord?.[field.name] ?? (field.name === 'date' ? today : '')} required={field.required} /></label>)}
+        {config.fields.map((field) => <label key={field.name}>{field.label}{field.options ? <select name={field.name} defaultValue={editingRecord?.[field.name] ?? ''} required={field.required}><option value="">Sélectionner</option>{[...new Set([...field.options, ...(editingRecord?.[field.name] ? [editingRecord[field.name]] : [])])].map((option) => <option key={option} value={option}>{option}</option>)}</select> : <input name={field.name} type={field.type || 'text'} min={field.type === 'number' ? '0.001' : undefined} step={field.type === 'number' ? '0.001' : undefined} placeholder={field.placeholder} defaultValue={editingRecord?.[field.name] ?? (field.name === 'date' ? today : '')} required={field.required} />}</label>)}
         <div className="form-actions"><button type="submit" className="primary-button">{editingId ? 'Enregistrer les modifications' : '＋ Enregistrer'}</button>{editingId && <button type="button" className="edit-asset" onClick={() => setEditingId(null)}>Annuler</button>}<label className="import-button">Importer le CSV<input type="file" accept=".csv,text/csv" onChange={importCsv} /></label></div>
       </form>
       {message && <p className="import-message" role="status">{message}</p>}
