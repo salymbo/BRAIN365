@@ -14,6 +14,8 @@ export const syncedStorageKeys = [
   'sotutrasm-fleet-assets',
   'sotutrasm-hourmeter-readings',
   'sotutrasm-enrochement-trips',
+  'sotutrasm-concrete-records',
+  'sotutrasm-oil-records',
   'sotutrasm-imported-ENR0411-2026-11-04',
 ]
 

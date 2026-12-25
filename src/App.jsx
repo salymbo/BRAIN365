@@ -7,6 +7,8 @@ const navItems = [
   { label: 'Carburant', icon: 'fuel' },
   { label: 'Parc matériel', icon: 'fleet' },
   { label: 'Enrochement', icon: 'rock' },
+  { label: 'Béton', icon: 'concrete' },
+  { label: 'Huiles', icon: 'oil' },
   { label: 'Compteurs horaires', icon: 'clock' },
   { label: 'Rapports', icon: 'report' },
 ]
@@ -17,6 +19,8 @@ function NavIcon({ name }) {
     fuel: <><path d="M4 21V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v17" /><path d="M2 21h16M7 6h6v5H7zM16 7h2l3 3v7a2 2 0 0 1-4 0v-4" /></>,
     fleet: <><path d="M3 15V8h11v7M14 11h4l3 3v1h-7" /><path d="M2 15h2m5 0h5" /><circle cx="6.5" cy="16.5" r="2.5" /><circle cx="17.5" cy="16.5" r="2.5" /><path d="M6 8l2-4h5l2 4" /></>,
     rock: <><path d="m3 17 4-7 4 4 4-8 6 11H3Z" /><path d="M3 20h18M8 6l2-3 2 3" /></>,
+    concrete: <><path d="M4 21V8l8-5 8 5v13H4Z" /><path d="M4 8h16M8 12h2m4 0h2M8 16h2m4 0h2" /></>,
+    oil: <><path d="M12 3c-2.7 4-6 7.2-6 11a6 6 0 0 0 12 0c0-3.8-3.3-7-6-11Z" /><path d="M9 15a3 3 0 0 0 3 3" /></>,
     clock: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3.5 2" /><path d="M12 3v2" /></>,
     report: <><path d="M6 2h9l4 4v16H6z" /><path d="M14 2v5h5M9 12h7M9 16h7M9 19h5" /></>,
   }
@@ -1388,6 +1392,167 @@ function EnrochementModule() {
   )
 }
 
+const ledgerConfigs = {
+  Béton: {
+    storageKey: 'sotutrasm-concrete-records',
+    icon: 'concrete',
+    intro: 'Suivi des livraisons, volumes et chantiers de béton.',
+    entryTitle: 'Enregistrer une livraison de béton',
+    quantityLabel: 'Volume (m³)',
+    quantityUnit: 'm³',
+    quantityAliases: ['volume', 'quantite', 'quantitem3', 'm3', 'volumem3', 'tonnage'],
+    fields: [
+      { name: 'date', label: 'Date', type: 'date', required: true },
+      { name: 'product', label: 'Type de béton', required: true, placeholder: 'Ex. B25, B30…' },
+      { name: 'quantity', label: 'Volume (m³)', type: 'number', required: true, placeholder: 'Ex. 8,5' },
+      { name: 'site', label: 'Chantier', placeholder: 'Nom du chantier' },
+      { name: 'supplier', label: 'Fournisseur', placeholder: 'Nom du fournisseur' },
+      { name: 'reference', label: 'Bon de livraison', placeholder: 'N° du bon' },
+    ],
+  },
+  Huiles: {
+    storageKey: 'sotutrasm-oil-records',
+    icon: 'oil',
+    intro: 'Suivi des entrées et consommations d’huiles et lubrifiants.',
+    entryTitle: 'Enregistrer une opération d’huile',
+    quantityLabel: 'Quantité (L)',
+    quantityUnit: 'L',
+    quantityAliases: ['quantite', 'quantitel', 'litres', 'litre', 'volume', 'huile'],
+    fields: [
+      { name: 'date', label: 'Date', type: 'date', required: true },
+      { name: 'product', label: 'Type d’huile / lubrifiant', required: true, placeholder: 'Ex. huile moteur 15W40' },
+      { name: 'quantity', label: 'Quantité (L)', type: 'number', required: true, placeholder: 'Ex. 20' },
+      { name: 'equipment', label: 'Engin / véhicule', placeholder: 'Engin concerné' },
+      { name: 'supplier', label: 'Fournisseur', placeholder: 'Nom du fournisseur' },
+      { name: 'reference', label: 'Référence / bon', placeholder: 'N° du bon' },
+    ],
+  },
+}
+
+function OperationsLedger({ category }) {
+  const config = ledgerConfigs[category]
+  const [records, setRecords] = useState(() => {
+    try { return JSON.parse(localStorage.getItem(config.storageKey) || '[]') } catch { return [] }
+  })
+  const [editingId, setEditingId] = useState(null)
+  const [monthFilter, setMonthFilter] = useState('Tous les mois')
+  const [search, setSearch] = useState('')
+  const [message, setMessage] = useState('')
+  const numberFormat = new Intl.NumberFormat('fr-TN', { maximumFractionDigits: 3 })
+
+  useEffect(() => { localStorage.setItem(config.storageKey, JSON.stringify(records)) }, [config.storageKey, records])
+
+  const today = new Date().toISOString().slice(0, 10)
+  const currentMonth = today.slice(0, 7)
+  const totalQuantity = records.reduce((sum, record) => sum + Number(record.quantity || 0), 0)
+  const monthQuantity = records.filter((record) => record.date?.startsWith(currentMonth)).reduce((sum, record) => sum + Number(record.quantity || 0), 0)
+  const monthOptions = [...new Set(records.map((record) => record.date?.slice(0, 7)).filter(Boolean))].sort().reverse()
+  const visibleRecords = records.filter((record) => {
+    const text = [record.date, record.product, record.site, record.equipment, record.supplier, record.reference].join(' ').toLocaleLowerCase('fr')
+    return (monthFilter === 'Tous les mois' || record.date?.startsWith(monthFilter)) && text.includes(search.toLocaleLowerCase('fr'))
+  }).sort((a, b) => b.date.localeCompare(a.date))
+  const editingRecord = records.find((record) => record.id === editingId)
+
+  function saveEntry(event) {
+    event.preventDefault()
+    const form = new FormData(event.currentTarget)
+    const values = Object.fromEntries(config.fields.map((field) => [field.name, form.get(field.name)]))
+    const record = { ...values, quantity: Number(values.quantity), recordedAt: new Date().toISOString() }
+    if (editingId) {
+      setRecords((current) => current.map((item) => item.id === editingId ? { ...item, ...record } : item))
+      setEditingId(null)
+      setMessage('Opération modifiée et enregistrée.')
+    } else {
+      record.id = crypto.randomUUID()
+      record.sourceFile = 'Saisie manuelle'
+      setRecords((current) => [record, ...current])
+      setMessage('Opération enregistrée.')
+      event.currentTarget.reset()
+    }
+    window.setTimeout(() => setMessage(''), 3500)
+  }
+
+  async function importCsv(event) {
+    const file = event.target.files?.[0]
+    if (!file) return
+    try {
+      const bytes = await file.arrayBuffer()
+      let content
+      try { content = new TextDecoder('utf-8', { fatal: true }).decode(bytes) } catch { content = new TextDecoder('windows-1252').decode(bytes) }
+      const lines = content.replace(/^\uFEFF/, '').split(/\r?\n/).filter((line) => line.trim())
+      const separators = [';', '\t', ',']
+      let headerIndex = -1
+      let separator = ';'
+      let headers = []
+      const dateNames = ['date', 'jour']
+      const quantityNames = config.quantityAliases.map(normalizeCsvHeader)
+      for (let index = 0; index < Math.min(lines.length, 10) && headerIndex < 0; index += 1) {
+        for (const candidate of separators) {
+          const parsed = parseCsvLine(lines[index], candidate).map(normalizeCsvHeader)
+          if (parsed.some((name) => dateNames.includes(name)) && parsed.some((name) => quantityNames.includes(name))) {
+            headerIndex = index
+            separator = candidate
+            headers = parsed
+            break
+          }
+        }
+      }
+      if (headerIndex < 0) throw new Error('Colonnes Date et Quantité / Volume introuvables dans le CSV.')
+      const findColumn = (aliases) => headers.findIndex((name) => aliases.some((alias) => normalizeCsvHeader(alias) === name))
+      const columns = {
+        date: findColumn(dateNames),
+        product: findColumn(['designation', 'produit', 'type', 'type huile', 'type beton', 'huile', 'lubrifiant', 'article', 'materiel']),
+        quantity: findColumn(quantityNames),
+        site: findColumn(['site', 'chantier', 'lieu']),
+        equipment: findColumn(['engin', 'vehicule', 'equipement', 'machine']),
+        supplier: findColumn(['fournisseur', 'supplier']),
+        reference: findColumn(['reference', 'bon', 'bon livraison', 'numero bon', 'n bon', 'ticket']),
+      }
+      const imported = lines.slice(headerIndex + 1).map((line, index) => {
+        const cells = parseCsvLine(line, separator)
+        const get = (key) => columns[key] < 0 ? '' : String(cells[columns[key]] || '').trim()
+        const rawDate = get('date')
+        let date = rawDate
+        const dmy = rawDate.match(/^(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{2}|\d{4})$/)
+        if (dmy) date = `${dmy[3].length === 2 ? '20' + dmy[3] : dmy[3]}-${dmy[2].padStart(2, '0')}-${dmy[1].padStart(2, '0')}`
+        const quantity = Number(get('quantity').replace(/[\s\u00a0]/g, '').replace(',', '.'))
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(quantity) || quantity <= 0) return null
+        return { id: `${file.name}:${index}:${date}`, date, product: get('product') || category, quantity, site: get('site'), equipment: get('equipment'), supplier: get('supplier'), reference: get('reference'), sourceFile: file.name, recordedAt: new Date().toISOString() }
+      }).filter(Boolean)
+      if (!imported.length) throw new Error('Aucune ligne valide trouvée dans le fichier.')
+      setRecords((current) => [...imported, ...current.filter((record) => record.sourceFile !== file.name)])
+      setMonthFilter('Tous les mois')
+      setMessage(`${imported.length} lignes importées depuis ${file.name}.`)
+    } catch (error) {
+      setMessage(`Import impossible : ${error.message}`)
+    } finally { event.target.value = '' }
+  }
+
+  const monthLabel = (month) => new Date(`${month}-01T00:00:00`).toLocaleDateString('fr-TN', { month: 'long', year: 'numeric' })
+  const rowValue = (record, name) => record[name] || '—'
+
+  return <main className="enrochement-page ledger-page">
+    <div className="fuel-title-row"><div><div className="eyebrow">GESTION DES OPÉRATIONS</div><h1>{category}</h1><p>{config.intro}</p></div></div>
+    <div className="fuel-summary ledger-summary">
+      <article className="fuel-summary-card"><span>{config.quantityLabel} total</span><strong>{numberFormat.format(totalQuantity)} <small>{config.quantityUnit}</small></strong></article>
+      <article className="fuel-summary-card"><span>{config.quantityLabel} ce mois</span><strong>{numberFormat.format(monthQuantity)} <small>{config.quantityUnit}</small></strong></article>
+      <article className="fuel-summary-card"><span>Opérations enregistrées</span><strong>{numberFormat.format(records.length)}</strong></article>
+    </div>
+    <section className="panel enrochement-entry-panel ledger-entry-panel">
+      <div className="panel-header"><div><h2>{editingId ? 'Modifier une opération' : config.entryTitle}</h2><p>Saisis une opération ou importe les lignes d’un fichier CSV.</p></div></div>
+      <form className="enrochement-entry-form" key={editingId || 'new'} onSubmit={saveEntry}>
+        {config.fields.map((field) => <label key={field.name}>{field.label}<input name={field.name} type={field.type || 'text'} min={field.type === 'number' ? '0.001' : undefined} step={field.type === 'number' ? '0.001' : undefined} placeholder={field.placeholder} defaultValue={editingRecord?.[field.name] ?? (field.name === 'date' ? today : '')} required={field.required} /></label>)}
+        <div className="form-actions"><button type="submit" className="primary-button">{editingId ? 'Enregistrer les modifications' : '＋ Enregistrer'}</button>{editingId && <button type="button" className="edit-asset" onClick={() => setEditingId(null)}>Annuler</button>}<label className="import-button">Importer le CSV<input type="file" accept=".csv,text/csv" onChange={importCsv} /></label></div>
+      </form>
+      {message && <p className="import-message" role="status">{message}</p>}
+    </section>
+    <section className="panel enrochement-table-panel ledger-history-panel">
+      <div className="panel-header enrochement-table-header"><div><h2>Historique</h2><p>{visibleRecords.length} opération{visibleRecords.length === 1 ? '' : 's'} affichée{visibleRecords.length === 1 ? '' : 's'}</p></div><div className="enrochement-filters"><select aria-label="Filtrer par mois" value={monthFilter} onChange={(event) => setMonthFilter(event.target.value)}><option>Tous les mois</option>{monthOptions.map((month) => <option key={month} value={month}>{monthLabel(month)}</option>)}</select><input aria-label="Rechercher une opération" placeholder="Produit, site, engin…" value={search} onChange={(event) => setSearch(event.target.value)} /></div></div>
+      {visibleRecords.length ? <div className="table-scroll"><table><thead><tr><th>Date</th><th>Désignation</th><th>{config.quantityLabel}</th><th>{category === 'Béton' ? 'Chantier' : 'Engin / véhicule'}</th><th>Fournisseur</th><th>Référence</th><th>Action</th></tr></thead><tbody>{visibleRecords.map((record) => <tr key={record.id}><td>{new Date(`${record.date}T00:00:00`).toLocaleDateString('fr-TN')}</td><td><strong>{record.product || category}</strong></td><td>{numberFormat.format(record.quantity)} {config.quantityUnit}</td><td>{rowValue(record, category === 'Béton' ? 'site' : 'equipment')}</td><td>{rowValue(record, 'supplier')}</td><td>{rowValue(record, 'reference')}</td><td><button className="edit-asset" onClick={() => setEditingId(record.id)}>Modifier</button></td></tr>)}</tbody></table></div> : <div className="empty-history"><span>{category === 'Béton' ? '▤' : '◉'}</span><strong>Aucune opération enregistrée</strong><p>Importe un CSV ou saisis une première opération ci-dessus.</p></div>}
+    </section>
+  </main>
+}
+
 function CloudLogin({ onSuccess }) {
   const [login, setLogin] = useState('')
   const [password, setPassword] = useState('')
@@ -1573,7 +1738,7 @@ function DashboardApp({ session, onLogout, syncStatus, syncError }) {
           <div className="top-actions"><span className={`cloud-sync-status ${syncStatus}`} title={syncError || undefined} aria-label={syncError ? `Synchronisation en erreur : ${syncError}` : undefined}><i />{syncStatus === 'syncing' ? 'Synchronisation…' : syncStatus === 'error' ? 'Synchronisation en erreur' : 'Données partagées'}</span><span className="today">Mercredi 4 novembre 2026</span><button className="icon-button" aria-label="Notifications">♧<i /></button><div className="avatar small">SB</div></div>
         </header>
 
-        {activePage === 'Carburant' ? <FuelModule /> : activePage === 'Parc matériel' ? <FleetModule /> : activePage === 'Enrochement' ? <EnrochementModule /> : activePage === 'Compteurs horaires' ? <HourMeterModule /> : <div className="page-content">
+        {activePage === 'Carburant' ? <FuelModule /> : activePage === 'Parc matériel' ? <FleetModule /> : activePage === 'Enrochement' ? <EnrochementModule /> : activePage === 'Béton' || activePage === 'Huiles' ? <OperationsLedger key={activePage} category={activePage} /> : activePage === 'Compteurs horaires' ? <HourMeterModule /> : <div className="page-content">
           <section className="welcome-row"><div className="welcome-copy"><div><div className="eyebrow">TABLEAU DE BORD</div><h1 className="welcome-heading">Bonjour Chef<span className="welcome-helmet" aria-hidden="true"><img src={`${import.meta.env.BASE_URL}construction-helmet.png`} alt="" /></span></h1><p>Voici le résumé de votre activité aujourd'hui.</p></div><BizerteWeather /></div></section>
 
           <section className="metric-grid" aria-label="Indicateurs clés">
