@@ -303,7 +303,8 @@ function FuelModule() {
   }
 
   async function importCsv(event) {
-    const file = event.target.files?.[0]
+    const input = event.currentTarget
+    const file = input.files?.[0]
     if (!file) return
     try {
       const bytes = await file.arrayBuffer()
@@ -1160,8 +1161,10 @@ function EnrochementModule() {
   }
 
   async function importCsv(event) {
-    const file = event.target.files?.[0]
+    const input = event.currentTarget
+    const file = input.files?.[0]
     if (!file) return
+    setMessage('Lecture de ' + file.name + '…')
     try {
       const bytes = await file.arrayBuffer()
       let content
@@ -1241,11 +1244,12 @@ function EnrochementModule() {
       setRecords((current) => normalizeEnrochementRecords([...imported, ...current.filter((record) => record.sourceFile !== file.name && !importedIds.has(enrochementTripKey(record)))]))
       setMonthFilter('Tous les mois')
       setPage(1)
-      setMessage(imported.length + ' voyages importés depuis ' + file.name + ' (année attribuée : ' + parsedYear + ').')
+      const tonnes = imported.reduce((sum, record) => sum + record.tonnageKg, 0) / 1000
+      setMessage(`${imported.length} voyages lus · ${new Intl.NumberFormat('fr-TN', { maximumFractionDigits: 3 }).format(tonnes)} t · ${file.name}. Historique mis à jour.`)
     } catch (error) {
       setMessage('Import impossible : ' + error.message)
     } finally {
-      event.target.value = ''
+      input.value = ''
     }
   }
 
@@ -1346,8 +1350,8 @@ function EnrochementModule() {
           <article className="fuel-summary-card"><span>Total</span><strong>{numberFormat.format(Object.values(enrochementBeforeAugust2026Tonnes).reduce((sum, value) => sum + value, 0))} <small>t</small></strong><small className="summary-hint">Historique</small></article>
         </div></section>
       </div>}
-      <div className="enrochement-import-tools"><label>Année utilisée si absente du fichier<input type="number" min="2000" max="2100" value={year} onChange={(event) => setYear(event.target.value)} /></label><span>Les dates avec une année indiquée dans le CSV la conservent.</span></div>
-      {message && <p className="import-message" role="status">{message}</p>}
+      <div className="enrochement-import-tools"><label>Année utilisée si absente du fichier<input type="number" min="2000" max="2100" value={year} onChange={(event) => setYear(event.target.value)} /></label><label className="import-button">Importer le CSV<input type="file" accept=".csv,text/csv" onChange={importCsv} /></label></div>
+      {message && <p className={`import-message import-feedback ${message.startsWith('Import impossible') ? 'import-error' : ''}`} role="status" style={{ fontSize: 14, padding: '10px 12px', borderRadius: 6, background: message.startsWith('Import impossible') ? '#fff0f0' : '#eaf7f0', color: message.startsWith('Import impossible') ? '#b42318' : '#216b48' }}>{message}</p>}
       {records.length ? <>
         <section className="panel enrochement-month-panel"><div className="panel-header"><div><h2>Tonnage par mois</h2><p>{monthlyTotals.length} périodes · historique avant août inclus</p></div><div className="enrochement-chart-legend"><span><i className="legend-500" />1/500</span><span><i className="legend-3t" />1/3T</span><span><i className="legend-2540" />25/40</span></div></div>
           <div className="enrochement-month-chart">{monthlyTotals.map((month) => <div className="enrochement-month-column" key={month.key}><strong>{numberFormat.format(month.tonnes500 + month.tonnes3T + month.tonnes2540)} t</strong><div className="monthly-bar-area enrochement-paired-bars"><div className="monthly-bar monthly-bar-500" title={`1/500 : ${numberFormat.format(month.tonnes500)} t`} aria-label={`1/500 : ${numberFormat.format(month.tonnes500)} tonnes`} style={{ height: Math.max(month.tonnes500 ? 3 : 0, month.tonnes500 / maxMonthlyTonnes * 100) + '%' }} /><div className="monthly-bar monthly-bar-3t" title={`1/3T : ${numberFormat.format(month.tonnes3T)} t`} aria-label={`1/3T : ${numberFormat.format(month.tonnes3T)} tonnes`} style={{ height: Math.max(month.tonnes3T ? 3 : 0, month.tonnes3T / maxMonthlyTonnes * 100) + '%' }} /><div className="monthly-bar monthly-bar-2540" title={`25/40 : ${numberFormat.format(month.tonnes2540)} t`} aria-label={`25/40 : ${numberFormat.format(month.tonnes2540)} tonnes`} style={{ height: Math.max(month.tonnes2540 ? 3 : 0, month.tonnes2540 / maxMonthlyTonnes * 100) + '%' }} /></div><span>{month.label}</span><small>{month.trips === null ? 'tonnage historique' : `${month.trips} voyages`}</small></div>)}</div>
@@ -1373,7 +1377,7 @@ function EnrochementModule() {
           <label>Conducteur<select name="driver" defaultValue=""><option value="">Choisir un conducteur (facultatif)</option>{driverOptions.map((driver) => <option key={driver} value={driver}>{driver}</option>)}</select></label>
           <label>Tonnage (kg)<input name="tonnageKg" type="number" min="1" step="1" placeholder="Ex. 32540" required /></label>
           <label>Site<input name="site" list="enrochement-sites" placeholder="Nom du site" required /><datalist id="enrochement-sites">{siteOptions.map((site) => <option key={site} value={site} />)}</datalist></label>
-          <div className="form-actions"><button type="submit" className="primary-button">＋ Enregistrer le voyage</button><label className="import-button">Importer le CSV<input type="file" accept=".csv,text/csv" onChange={importCsv} /></label></div>
+          <div className="form-actions"><button type="submit" className="primary-button">＋ Enregistrer le voyage</button></div>
         </form>
         {entryMessage && <p className="import-message" role="status">{entryMessage}</p>}
       </section>
