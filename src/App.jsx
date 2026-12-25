@@ -1334,7 +1334,7 @@ function EnrochementModule() {
   const totalPages = Math.max(1, Math.ceil(filteredRecords.length / pageSize))
   const visibleRecords = filteredRecords.slice((page - 1) * pageSize, page * pageSize)
   const editingTrip = records.find((record) => record.id === editingTripId)
-  const numberFormat = new Intl.NumberFormat('fr-TN', { maximumFractionDigits: 3 })
+  const numberFormat = new Intl.NumberFormat('fr-TN', { minimumFractionDigits: 3, maximumFractionDigits: 3 })
   const overallTonnage = hasReplacementEnrochement(records) ? Object.values(enrochementBeforeAugust2026Tonnes).reduce((sum, value) => sum + value, 0) + (replacementPeriodRecords(records).reduce((sum, record) => sum + Number(record.tonnageKg || 0), 0) + enrochementAllAdjustmentsKg()) / 1000 : Object.values(enrochementVerifiedBaseline.cumulativeSinceAugust).reduce((sum, value) => sum + value, 0) + newRecordsAfterVerifiedBaseline.reduce((sum, record) => sum + Number(record.tonnageKg || 0), 0) / 1000
   const monthlyTotals = [
     { key: 'before-2026-08', label: 'Avant août 2026', trips: null, tonnes500: enrochementBeforeAugust2026Tonnes['1/500'], tonnes3T: enrochementBeforeAugust2026Tonnes['1/3T'], tonnes2540: 0 },
