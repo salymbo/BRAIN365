@@ -7,6 +7,7 @@ const navItems = [
   { label: 'Carburant', icon: 'fuel' },
   { label: 'Parc matériel', icon: 'fleet' },
   { label: 'Enrochement', icon: 'rock' },
+  { label: 'Accropodes', icon: 'acropode' },
   { label: 'Béton', icon: 'concrete' },
   { label: 'Huiles', icon: 'oil' },
   { label: 'Compteurs horaires', icon: 'clock' },
@@ -19,6 +20,7 @@ function NavIcon({ name }) {
     fuel: <><path d="M4 21V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v17" /><path d="M2 21h16M7 6h6v5H7zM16 7h2l3 3v7a2 2 0 0 1-4 0v-4" /></>,
     fleet: <><path d="M3 15V8h11v7M14 11h4l3 3v1h-7" /><path d="M2 15h2m5 0h5" /><circle cx="6.5" cy="16.5" r="2.5" /><circle cx="17.5" cy="16.5" r="2.5" /><path d="M6 8l2-4h5l2 4" /></>,
     rock: <><path d="m3 17 4-7 4 4 4-8 6 11H3Z" /><path d="M3 20h18M8 6l2-3 2 3" /></>,
+    acropode: <><path d="M12 3 15 9 21 12 15 15 12 21 9 15 3 12 9 9Z" /><path d="m9 9 6 6m0-6-6 6" /></>,
     concrete: <><path d="M4 21V8l8-5 8 5v13H4Z" /><path d="M4 8h16M8 12h2m4 0h2M8 16h2m4 0h2" /></>,
     oil: <><path d="M12 3c-2.7 4-6 7.2-6 11a6 6 0 0 0 12 0c0-3.8-3.3-7-6-11Z" /><path d="M9 15a3 3 0 0 0 3 3" /></>,
     clock: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3.5 2" /><path d="M12 3v2" /></>,
@@ -1378,8 +1380,8 @@ function EnrochementModule() {
           <label>Heure <span className="optional">(facultatif)</span><input name="time" type="time" /></label>
           <label>Carrière<select name="quarry" defaultValue=""><option value="">Choisir une carrière</option>{quarryOptions.map((item) => <option key={item}>{item}</option>)}</select></label>
           <label>Transporteur<select name="carrier" defaultValue=""><option value="">Choisir un transporteur</option>{carrierOptions.map((item) => <option key={item}>{item}</option>)}</select></label>
-          <label>Ticket Casa<input name="casa" placeholder="N° ticket Casa" /></label>
-          <label>Ticket transport<input name="transport" placeholder="N° ticket transport" /></label>
+          <label>BL carrière<input name="casa" placeholder="N° BL carrière" /></label>
+          <label>BL Transport<input name="transport" placeholder="N° BL Transport" /></label>
           <label>Type<input name="type" list="enrochement-types" placeholder="Ex. 1/500" required /><datalist id="enrochement-types">{typeOptions.map((type) => <option key={type} value={type} />)}</datalist></label>
           <label>Plaque d’immatriculation<select name="plate" defaultValue="" required><option value="" disabled>Choisir une plaque</option>{plateOptions.map((plate) => <option key={plate} value={plate}>{plate}</option>)}</select></label>
           <label>Conducteur<select name="driver" defaultValue=""><option value="">Choisir un conducteur (facultatif)</option>{driverOptions.map((driver) => <option key={driver} value={driver}>{driver}</option>)}</select></label>
@@ -1398,8 +1400,8 @@ function EnrochementModule() {
               <label>Heure<input name="time" type="time" defaultValue={editingTrip.time || ''} /></label>
               <label>Carrière<select name="quarry" defaultValue={editingTrip.quarry || ''}><option value="">Choisir une carrière</option>{quarryOptions.map((item) => <option key={item}>{item}</option>)}</select></label>
               <label>Transporteur<select name="carrier" defaultValue={editingTrip.carrier || ''}><option value="">Choisir un transporteur</option>{carrierOptions.map((item) => <option key={item}>{item}</option>)}</select></label>
-              <label>Ticket Casa<input name="casa" defaultValue={editingTrip.casa || ''} /></label>
-              <label>Ticket transport<input name="transport" defaultValue={editingTrip.transport || ''} /></label>
+              <label>BL carrière<input name="casa" defaultValue={editingTrip.casa || ''} /></label>
+              <label>BL Transport<input name="transport" defaultValue={editingTrip.transport || ''} /></label>
               <label>Type<select name="type" defaultValue={editingTrip.type} required>{typeOptions.map((type) => <option key={type} value={type}>{type}</option>)}</select></label>
               <label>Plaque d’immatriculation<select name="plate" defaultValue={editingTrip.plate || ''} required><option value="">Choisir une plaque</option>{plateOptions.map((plate) => <option key={plate} value={plate}>{plate}</option>)}</select></label>
               <label>Conducteur<select name="driver" defaultValue={editingTrip.driver || ''}><option value="">Aucun conducteur</option>{driverOptions.map((driver) => <option key={driver} value={driver}>{driver}</option>)}</select></label>
@@ -1408,7 +1410,7 @@ function EnrochementModule() {
               <div className="form-actions"><button type="submit" className="primary-button">Enregistrer les modifications</button></div>
             </div>
           </form>}
-          <div className="table-scroll"><table><thead><tr><th>Date</th><th>Heure</th><th>Carrière</th><th>Transporteur</th><th>Ticket Casa</th><th>Ticket transport</th><th>Type</th><th>Plaque</th><th>Conducteur</th><th>Tonnage</th><th>Site</th><th>Action</th></tr></thead><tbody>{visibleRecords.map((record) => <tr key={record.id}><td>{new Date(record.date + 'T00:00:00').toLocaleDateString('fr-TN')}</td><td>{record.time || '—'}</td><td>{record.quarry || '—'}</td><td>{record.carrier || '—'}</td><td>{record.casa || '—'}</td><td>{record.transport || '—'}</td><td>{record.type || '—'}</td><td><strong>{record.plate || '—'}</strong></td><td>{record.driver || '—'}</td><td>{numberFormat.format(record.tonnageKg / 1000)} t <small className="source-kg">({numberFormat.format(record.tonnageKg)} kg)</small></td><td>{record.site || '—'}</td><td><button className="edit-asset" onClick={() => setEditingTripId(record.id)}>Modifier</button></td></tr>)}</tbody></table></div>
+          <div className="table-scroll"><table><thead><tr><th>Date</th><th>Heure</th><th>Carrière</th><th>Transporteur</th><th>BL carrière</th><th>BL Transport</th><th>Type</th><th>Plaque</th><th>Conducteur</th><th>Tonnage</th><th>Site</th><th>Action</th></tr></thead><tbody>{visibleRecords.map((record) => <tr key={record.id}><td>{new Date(record.date + 'T00:00:00').toLocaleDateString('fr-TN')}</td><td>{record.time || '—'}</td><td>{record.quarry || '—'}</td><td>{record.carrier || '—'}</td><td>{record.casa || '—'}</td><td>{record.transport || '—'}</td><td>{record.type || '—'}</td><td><strong>{record.plate || '—'}</strong></td><td>{record.driver || '—'}</td><td>{numberFormat.format(record.tonnageKg / 1000)} t <small className="source-kg">({numberFormat.format(record.tonnageKg)} kg)</small></td><td>{record.site || '—'}</td><td><button className="edit-asset" onClick={() => setEditingTripId(record.id)}>Modifier</button></td></tr>)}</tbody></table></div>
           <div className="table-pagination"><span>Page {page} sur {totalPages}</span><div><button disabled={page <= 1} onClick={() => setPage((current) => Math.max(1, current - 1))}>Précédent</button><button disabled={page >= totalPages} onClick={() => setPage((current) => Math.min(totalPages, current + 1))}>Suivant</button></div></div>
         </section> : !records.length ? <section className="panel enrochement-empty"><div className="enrochement-icon">◩</div><h2>Importe le fichier des voyages</h2><p>Le CSV contient 622 lignes de transport, avec les tickets Casa et transporteur, le type, la plaque, le tonnage et le site.</p><div className="enrochement-next-step">Tonnage total du fichier : 22 167,018 tonnes. Les dates seront attribuées à l’année choisie ci-dessus.</div></section> : null}
     </div>
@@ -1416,6 +1418,23 @@ function EnrochementModule() {
 }
 
 const ledgerConfigs = {
+  Accropodes: {
+    storageKey: 'sotutrasm-acropode-records',
+    icon: 'acropode',
+    intro: 'Suivi quotidien des accropodes et de leur approbation.',
+    entryTitle: 'Enregistrer des accropodes',
+    quantityLabel: 'Nombre de pièces',
+    quantityUnit: 'pièces',
+    quantityAliases: ['quantite', 'nombre', 'pieces', 'nombredepieces'],
+    fields: [
+      { name: 'date', label: 'Date', type: 'date', required: true },
+      { name: 'product', label: 'Type d’accropode', required: true, options: ['2 m³', '4 m³', '5 m³'] },
+      { name: 'quantity', label: 'Nombre de pièces', type: 'number', required: true, placeholder: 'Ex. 12' },
+      { name: 'site', label: 'Site', placeholder: 'Nom du site' },
+      { name: 'status', label: 'Statut', required: true, options: ['Approuvé', 'Non approuvé'] },
+      { name: 'reference', label: 'Référence', placeholder: 'N° de référence' },
+    ],
+  },
   Béton: {
     storageKey: 'sotutrasm-concrete-records',
     icon: 'concrete',
@@ -1471,7 +1490,7 @@ function OperationsLedger({ category }) {
   const monthQuantity = records.filter((record) => record.date?.startsWith(currentMonth)).reduce((sum, record) => sum + Number(record.quantity || 0), 0)
   const monthOptions = [...new Set(records.map((record) => record.date?.slice(0, 7)).filter(Boolean))].sort().reverse()
   const visibleRecords = records.filter((record) => {
-    const text = [record.date, record.product, record.site, record.equipment, record.supplier, record.reference].join(' ').toLocaleLowerCase('fr')
+    const text = [record.date, record.product, record.site, record.equipment, record.supplier, record.status, record.reference].join(' ').toLocaleLowerCase('fr')
     return (monthFilter === 'Tous les mois' || record.date?.startsWith(monthFilter)) && text.includes(search.toLocaleLowerCase('fr'))
   }).sort((a, b) => b.date.localeCompare(a.date))
   const editingRecord = records.find((record) => record.id === editingId)
@@ -1529,6 +1548,7 @@ function OperationsLedger({ category }) {
         site: findColumn(['site', 'chantier', 'lieu']),
         equipment: findColumn(['engin', 'vehicule', 'equipement', 'machine']),
         supplier: findColumn(['fournisseur', 'supplier']),
+        status: findColumn(['statut', 'status', 'approbation']),
         reference: findColumn(['reference', 'bon', 'bon livraison', 'numero bon', 'n bon', 'ticket']),
       }
       const imported = lines.slice(headerIndex + 1).map((line, index) => {
@@ -1540,7 +1560,7 @@ function OperationsLedger({ category }) {
         if (dmy) date = `${dmy[3].length === 2 ? '20' + dmy[3] : dmy[3]}-${dmy[2].padStart(2, '0')}-${dmy[1].padStart(2, '0')}`
         const quantity = Number(get('quantity').replace(/[\s\u00a0]/g, '').replace(',', '.'))
         if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(quantity) || quantity <= 0) return null
-        return { id: `${file.name}:${index}:${date}`, date, product: get('product') || category, quantity, site: get('site'), equipment: get('equipment'), supplier: get('supplier'), reference: get('reference'), sourceFile: file.name, recordedAt: new Date().toISOString() }
+        return { id: `${file.name}:${index}:${date}`, date, product: get('product') || category, quantity, site: get('site'), equipment: get('equipment'), supplier: get('supplier'), ...(category === 'Accropodes' ? { status: get('status') || 'Non approuvé' } : {}), reference: get('reference'), sourceFile: file.name, recordedAt: new Date().toISOString() }
       }).filter(Boolean)
       if (!imported.length) throw new Error('Aucune ligne valide trouvée dans le fichier.')
       setRecords((current) => [...imported, ...current.filter((record) => record.sourceFile !== file.name)])
@@ -1564,14 +1584,14 @@ function OperationsLedger({ category }) {
     <section className="panel enrochement-entry-panel ledger-entry-panel">
       <div className="panel-header"><div><h2>{editingId ? 'Modifier une opération' : config.entryTitle}</h2><p>Saisis une opération ou importe les lignes d’un fichier CSV.</p></div></div>
       <form className="enrochement-entry-form" key={editingId || 'new'} onSubmit={saveEntry}>
-        {config.fields.map((field) => <label key={field.name}>{field.label}{field.options ? <select name={field.name} defaultValue={editingRecord?.[field.name] ?? ''} required={field.required}><option value="">Sélectionner</option>{[...new Set([...field.options, ...(editingRecord?.[field.name] ? [editingRecord[field.name]] : [])])].map((option) => <option key={option} value={option}>{option}</option>)}</select> : <input name={field.name} type={field.type || 'text'} min={field.type === 'number' ? '0.001' : undefined} step={field.type === 'number' ? '0.001' : undefined} placeholder={field.placeholder} defaultValue={editingRecord?.[field.name] ?? (field.name === 'date' ? today : '')} required={field.required} />}</label>)}
+        {config.fields.map((field) => <label key={field.name}>{field.label}{field.options ? <select name={field.name} defaultValue={editingRecord?.[field.name] ?? ''} required={field.required}><option value="">Sélectionner</option>{[...new Set([...field.options, ...(editingRecord?.[field.name] ? [editingRecord[field.name]] : [])])].map((option) => <option key={option} value={option}>{option}</option>)}</select> : <input name={field.name} type={field.type || 'text'} min={field.type === 'number' ? (category === 'Accropodes' ? '1' : '0.001') : undefined} step={field.type === 'number' ? (category === 'Accropodes' ? '1' : '0.001') : undefined} placeholder={field.placeholder} defaultValue={editingRecord?.[field.name] ?? (field.name === 'date' ? today : '')} required={field.required} />}</label>)}
         <div className="form-actions"><button type="submit" className="primary-button">{editingId ? 'Enregistrer les modifications' : '＋ Enregistrer'}</button>{editingId && <button type="button" className="edit-asset" onClick={() => setEditingId(null)}>Annuler</button>}<label className="import-button">Importer le CSV<input type="file" accept=".csv,text/csv" onChange={importCsv} /></label></div>
       </form>
       {message && <p className="import-message" role="status">{message}</p>}
     </section>
     <section className="panel enrochement-table-panel ledger-history-panel">
       <div className="panel-header enrochement-table-header"><div><h2>Historique</h2><p>{visibleRecords.length} opération{visibleRecords.length === 1 ? '' : 's'} affichée{visibleRecords.length === 1 ? '' : 's'}</p></div><div className="enrochement-filters"><select aria-label="Filtrer par mois" value={monthFilter} onChange={(event) => setMonthFilter(event.target.value)}><option>Tous les mois</option>{monthOptions.map((month) => <option key={month} value={month}>{monthLabel(month)}</option>)}</select><input aria-label="Rechercher une opération" placeholder="Produit, site, engin…" value={search} onChange={(event) => setSearch(event.target.value)} /></div></div>
-      {visibleRecords.length ? <div className="table-scroll"><table><thead><tr><th>Date</th><th>Désignation</th><th>{config.quantityLabel}</th><th>{category === 'Béton' ? 'Chantier' : 'Engin / véhicule'}</th><th>Fournisseur</th><th>Référence</th><th>Action</th></tr></thead><tbody>{visibleRecords.map((record) => <tr key={record.id}><td>{new Date(`${record.date}T00:00:00`).toLocaleDateString('fr-TN')}</td><td><strong>{record.product || category}</strong></td><td>{numberFormat.format(record.quantity)} {config.quantityUnit}</td><td>{rowValue(record, category === 'Béton' ? 'site' : 'equipment')}</td><td>{rowValue(record, 'supplier')}</td><td>{rowValue(record, 'reference')}</td><td><button className="edit-asset" onClick={() => setEditingId(record.id)}>Modifier</button></td></tr>)}</tbody></table></div> : <div className="empty-history"><span>{category === 'Béton' ? '▤' : '◉'}</span><strong>Aucune opération enregistrée</strong><p>Importe un CSV ou saisis une première opération ci-dessus.</p></div>}
+      {visibleRecords.length ? <div className="table-scroll"><table><thead><tr><th>Date</th><th>Désignation</th><th>{config.quantityLabel}</th><th>{category === 'Accropodes' ? 'Site' : category === 'Béton' ? 'Chantier' : 'Engin / véhicule'}</th>{category === 'Accropodes' ? <th>Statut</th> : <th>Fournisseur</th>}<th>Référence</th><th>Action</th></tr></thead><tbody>{visibleRecords.map((record) => <tr key={record.id}><td>{new Date(`${record.date}T00:00:00`).toLocaleDateString('fr-TN')}</td><td><strong>{record.product || category}</strong></td><td>{numberFormat.format(record.quantity)} {config.quantityUnit}</td><td>{rowValue(record, category === 'Béton' || category === 'Accropodes' ? 'site' : 'equipment')}</td><td>{rowValue(record, category === 'Accropodes' ? 'status' : 'supplier')}</td><td>{rowValue(record, 'reference')}</td><td><button className="edit-asset" onClick={() => setEditingId(record.id)}>Modifier</button></td></tr>)}</tbody></table></div> : <div className="empty-history"><span>{category === 'Béton' ? '▤' : '◉'}</span><strong>Aucune opération enregistrée</strong><p>Importe un CSV ou saisis une première opération ci-dessus.</p></div>}
     </section>
   </main>
 }
@@ -1767,7 +1787,7 @@ function DashboardApp({ session, onLogout, syncStatus, syncError }) {
           <div className="top-actions"><span className={`cloud-sync-status ${syncStatus}`} title={syncError || undefined} aria-label={syncError ? `Synchronisation en erreur : ${syncError}` : undefined}><i />{syncStatus === 'syncing' ? 'Synchronisation…' : syncStatus === 'error' ? `Synchronisation en erreur${syncError ? ' · ' + syncError : ''}` : 'Données partagées'}</span><span className="today">{todayLabel.charAt(0).toLocaleUpperCase('fr') + todayLabel.slice(1)}</span><button className="icon-button" aria-label="Notifications">♧<i /></button><div className="avatar small">SB</div></div>
         </header>
 
-        {activePage === 'Carburant' ? <FuelModule /> : activePage === 'Parc matériel' ? <FleetModule /> : activePage === 'Enrochement' ? <EnrochementModule /> : activePage === 'Béton' || activePage === 'Huiles' ? <OperationsLedger key={activePage} category={activePage} /> : activePage === 'Compteurs horaires' ? <HourMeterModule /> : <div className="page-content">
+        {activePage === 'Carburant' ? <FuelModule /> : activePage === 'Parc matériel' ? <FleetModule /> : activePage === 'Enrochement' ? <EnrochementModule /> : activePage === 'Béton' || activePage === 'Huiles' || activePage === 'Accropodes' ? <OperationsLedger key={activePage} category={activePage} /> : activePage === 'Compteurs horaires' ? <HourMeterModule /> : <div className="page-content">
           <section className="welcome-row"><div className="welcome-copy"><div><div className="eyebrow">TABLEAU DE BORD</div><h1 className="welcome-heading">Bonjour Chef<span className="welcome-helmet" aria-hidden="true"><img src={`${import.meta.env.BASE_URL}construction-helmet.png`} alt="" /></span></h1><p>Voici le résumé de votre activité aujourd'hui.</p></div><BizerteWeather /></div></section>
 
           <section className="metric-grid" aria-label="Indicateurs clés">
