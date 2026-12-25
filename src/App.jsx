@@ -1431,7 +1431,7 @@ const ledgerConfigs = {
       { name: 'product', label: 'Type d’accropode', required: true, options: ['2 m³', '4 m³', '5 m³'] },
       { name: 'quantity', label: 'Nombre de pièces', type: 'number', required: true, placeholder: 'Ex. 12' },
       { name: 'site', label: 'Site', placeholder: 'Nom du site' },
-      { name: 'status', label: 'Statut', required: true, options: ['Approuvé', 'Non approuvé'] },
+      { name: 'status', label: 'Statut', required: true, options: ['Approuvée', 'Non Approuvée'] },
       { name: 'reference', label: 'Référence', placeholder: 'N° de référence' },
     ],
   },
@@ -1560,7 +1560,7 @@ function OperationsLedger({ category }) {
         if (dmy) date = `${dmy[3].length === 2 ? '20' + dmy[3] : dmy[3]}-${dmy[2].padStart(2, '0')}-${dmy[1].padStart(2, '0')}`
         const quantity = Number(get('quantity').replace(/[\s\u00a0]/g, '').replace(',', '.'))
         if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(quantity) || quantity <= 0) return null
-        return { id: `${file.name}:${index}:${date}`, date, product: get('product') || category, quantity, site: get('site'), equipment: get('equipment'), supplier: get('supplier'), ...(category === 'Accropodes' ? { status: get('status') || 'Non approuvé' } : {}), reference: get('reference'), sourceFile: file.name, recordedAt: new Date().toISOString() }
+        return { id: `${file.name}:${index}:${date}`, date, product: get('product') || category, quantity, site: get('site'), equipment: get('equipment'), supplier: get('supplier'), ...(category === 'Accropodes' ? { status: get('status') || 'Non Approuvée' } : {}), reference: get('reference'), sourceFile: file.name, recordedAt: new Date().toISOString() }
       }).filter(Boolean)
       if (!imported.length) throw new Error('Aucune ligne valide trouvée dans le fichier.')
       setRecords((current) => [...imported, ...current.filter((record) => record.sourceFile !== file.name)])
