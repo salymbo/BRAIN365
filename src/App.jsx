@@ -1071,7 +1071,7 @@ function HourMeterModule() {
 const quarryOptions = ['Tuniso', 'Casa']
 const carrierOptions = ['LA Transport', 'SOGI Transport', 'Reseaux BAT', 'KAF Traiding']
 const concreteSuppliers = ['National', 'General', 'Sotutrasm']
-const concreteTypes = ['HRS 250', 'HRS 375', 'HRS 350', 'HRS 400']
+const concreteTypes = ['HRS 250', 'HRS 375', '300 CPA', 'HRS 400']
 
 function EnrochementModule() {
   const storageKey = 'sotutrasm-enrochement-trips'
@@ -1581,7 +1581,7 @@ function OperationsLedger({ category }) {
     </div><div className="fuel-summary ledger-summary">
       {['Non Conformes', 'Seggrégés', 'Autre Chantier'].map((status) => <article className="fuel-summary-card" key={status}><span>{status}</span><strong>{numberFormat.format(records.filter((record) => String(record.status || '').trim().toLocaleLowerCase('fr') === status.toLocaleLowerCase('fr')).reduce((sum, record) => sum + Number(record.quantity || 0), 0))} <small>pièces</small></strong></article>)}
     </div></> : category === 'Béton' ? <div className="fuel-summary ledger-summary">
-      {concreteTypes.map((type) => <article className="fuel-summary-card" key={type}><span>{type}</span><strong>{numberFormat.format(records.filter((record) => String(record.product || '').trim().replace(/\s+/g, ' ').toUpperCase() === type.toUpperCase()).reduce((sum, record) => sum + Number(record.quantity || 0), 0))} <small>m³</small></strong></article>)}
+      {concreteTypes.map((type) => <article className="fuel-summary-card" key={type}><span>{type}</span><strong>{numberFormat.format(records.filter((record) => String(record.product || '').trim().replace(/\s+/g, ' ').toUpperCase().replace(/^HRS 350$/, '300 CPA') === type.toUpperCase()).reduce((sum, record) => sum + Number(record.quantity || 0), 0))} <small>m³</small></strong></article>)}
     </div> : <>    <div className="fuel-summary ledger-summary">
       <article className="fuel-summary-card"><span>{config.quantityLabel} total</span><strong>{numberFormat.format(totalQuantity)} <small>{config.quantityUnit}</small></strong></article>
       <article className="fuel-summary-card"><span>{config.quantityLabel} ce mois</span><strong>{numberFormat.format(monthQuantity)} <small>{config.quantityUnit}</small></strong></article>
