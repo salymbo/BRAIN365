@@ -1431,7 +1431,7 @@ const ledgerConfigs = {
       { name: 'product', label: 'Type d’accropode', required: true, options: ['2 m³', '4 m³', '5 m³'] },
       { name: 'quantity', label: 'Nombre de pièces', type: 'number', required: true, placeholder: 'Ex. 12' },
       { name: 'site', label: 'Site', placeholder: 'Nom du site' },
-      { name: 'status', label: 'Statut', required: true, options: ['Approuvée', 'Non Approuvée'] },
+      { name: 'status', label: 'Statut', required: true, options: ['Approuvée', 'Non Approuvée', 'Non Conformes', 'Seggrégés', 'Autre Chantier'] },
       { name: 'reference', label: 'Référence', placeholder: 'N° de référence' },
     ],
   },
@@ -1576,9 +1576,11 @@ function OperationsLedger({ category }) {
 
   return <main className="enrochement-page ledger-page">
     <div className="fuel-title-row"><div><div className="eyebrow">GESTION DES OPÉRATIONS</div><h1>{category}</h1><p>{config.intro}</p></div></div>
-    {category === 'Accropodes' ? <div className="fuel-summary ledger-summary">
+    {category === 'Accropodes' ? <><div className="fuel-summary ledger-summary">
       {['2 m³', '4 m³', '5 m³'].map((size) => <article className="fuel-summary-card" key={size}><span>Accropodes · {size}</span><strong>{numberFormat.format(records.filter((record) => String(record.product || '').replace(/\s/g, '').toLowerCase() === size.replace(/\s/g, '').toLowerCase()).reduce((sum, record) => sum + Number(record.quantity || 0), 0))} <small>pièces</small></strong></article>)}
-    </div> : <>    <div className="fuel-summary ledger-summary">
+    </div><div className="fuel-summary ledger-summary">
+      {['Non Conformes', 'Seggrégés', 'Autre Chantier'].map((status) => <article className="fuel-summary-card" key={status}><span>{status}</span><strong>{numberFormat.format(records.filter((record) => String(record.status || '').trim().toLocaleLowerCase('fr') === status.toLocaleLowerCase('fr')).reduce((sum, record) => sum + Number(record.quantity || 0), 0))} <small>pièces</small></strong></article>)}
+    </div></> : <>    <div className="fuel-summary ledger-summary">
       <article className="fuel-summary-card"><span>{config.quantityLabel} total</span><strong>{numberFormat.format(totalQuantity)} <small>{config.quantityUnit}</small></strong></article>
       <article className="fuel-summary-card"><span>{config.quantityLabel} ce mois</span><strong>{numberFormat.format(monthQuantity)} <small>{config.quantityUnit}</small></strong></article>
       <article className="fuel-summary-card"><span>Opérations enregistrées</span><strong>{numberFormat.format(records.length)}</strong></article>
