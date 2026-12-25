@@ -1580,7 +1580,9 @@ function OperationsLedger({ category }) {
       {['2 m³', '4 m³', '5 m³'].map((size) => <article className="fuel-summary-card" key={size}><span>Accropodes · {size}</span><strong>{numberFormat.format(records.filter((record) => String(record.product || '').replace(/\s/g, '').toLowerCase() === size.replace(/\s/g, '').toLowerCase()).reduce((sum, record) => sum + Number(record.quantity || 0), 0))} <small>pièces</small></strong></article>)}
     </div><div className="fuel-summary ledger-summary">
       {['Non Conformes', 'Seggrégés', 'Autre Chantier'].map((status) => <article className="fuel-summary-card" key={status}><span>{status}</span><strong>{numberFormat.format(records.filter((record) => String(record.status || '').trim().toLocaleLowerCase('fr') === status.toLocaleLowerCase('fr')).reduce((sum, record) => sum + Number(record.quantity || 0), 0))} <small>pièces</small></strong></article>)}
-    </div></> : <>    <div className="fuel-summary ledger-summary">
+    </div></> : category === 'Béton' ? <div className="fuel-summary ledger-summary">
+      {concreteTypes.map((type) => <article className="fuel-summary-card" key={type}><span>{type}</span><strong>{numberFormat.format(records.filter((record) => String(record.product || '').trim().replace(/\s+/g, ' ').toUpperCase() === type.toUpperCase()).reduce((sum, record) => sum + Number(record.quantity || 0), 0))} <small>m³</small></strong></article>)}
+    </div> : <>    <div className="fuel-summary ledger-summary">
       <article className="fuel-summary-card"><span>{config.quantityLabel} total</span><strong>{numberFormat.format(totalQuantity)} <small>{config.quantityUnit}</small></strong></article>
       <article className="fuel-summary-card"><span>{config.quantityLabel} ce mois</span><strong>{numberFormat.format(monthQuantity)} <small>{config.quantityUnit}</small></strong></article>
       <article className="fuel-summary-card"><span>Opérations enregistrées</span><strong>{numberFormat.format(records.length)}</strong></article>
