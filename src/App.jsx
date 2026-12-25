@@ -1181,8 +1181,16 @@ function EnrochementModule() {
           }
         }
       }
-      if (headerIndex < 0) throw new Error('Colonnes Date et Tonnage introuvables dans le CSV.')
-      const headers = parseCsvLine(lines[headerIndex], delimiter).map(normalizeCsvHeader)
+      // Some daily exports have no header and use the nine-column transport format.
+      const firstCells = parseCsvLine(lines[0] || '', ';')
+      const headerless = headerIndex < 0 && firstCells.length === 9 &&
+        /^\d{1,2}[-/ ](?:[a-zÀ-ÿ.]+|\d{1,2})(?:[-/]\d{2,4})?$/i.test(firstCells[0]) &&
+        Number.isFinite(Number(firstCells[7].replace(/[\s\u00a0]/g, '').replace(',', '.')))
+      if (headerIndex < 0 && !headerless) throw new Error('Colonnes Date et Tonnage introuvables dans le CSV.')
+      if (headerless) { delimiter = ';'; headerIndex = -1 }
+      const headers = headerless
+        ? ['date', 'casa', 'transporteur', 'nlatransport', 'type', 'plaque', 'chauffeur', 'tonnage', 'site']
+        : parseCsvLine(lines[headerIndex], delimiter).map(normalizeCsvHeader)
       const column = (names) => headers.findIndex((header) => names.includes(header))
       const columns = {
         date: column(['date']), time: column(['heure', 'horaire', 'heuredarrivee']), casa: column(['casa', 'ncasa']), transport: column(['nlatransport', 'latransport', 'transport']),
@@ -1191,7 +1199,8 @@ function EnrochementModule() {
       }
       const months = { jan: 1, janvier: 1, fev: 2, fevr: 2, fevrier: 2, mars: 3, avr: 4, avril: 4, mai: 5, juin: 6, juil: 7, juillet: 7, aout: 8, sep: 9, sept: 9, septembre: 9, oct: 10, octobre: 10, nov: 11, novembre: 11, dec: 12, decembre: 12 }
       const monthFirstDates = file.name === 'ENR0411.csv'
-      const parsedYear = Number(year)
+      const filenameDate = headerless ? file.name.match(/^(\d{2})(\d{2})(\d{4})\.csv$/i) : null
+      const parsedYear = Number(filenameDate?.[3] || year)
       if (!Number.isInteger(parsedYear) || parsedYear < 2000 || parsedYear > 2100) throw new Error('Saisis une année valide entre 2000 et 2100.')
       const imported = lines.slice(headerIndex + 1).map((line) => {
         const cells = parseCsvLine(line, delimiter)
