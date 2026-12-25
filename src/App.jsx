@@ -1066,6 +1066,11 @@ function HourMeterModule() {
   )
 }
 
+const quarryOptions = ['Tuniso', 'Casa']
+const carrierOptions = ['LA Transport', 'SOGI Transport', 'Reseaux BAT', 'KAF Traiding']
+const concreteSuppliers = ['National', 'General', 'Sotutrasm']
+const concreteTypes = ['HRS 250', 'HRS 375', 'HRS 350', 'HRS 400']
+
 function EnrochementModule() {
   const storageKey = 'sotutrasm-enrochement-trips'
   const [records, setRecords] = useState(() => loadEnrochementRecords(storageKey))
@@ -1127,6 +1132,7 @@ function EnrochementModule() {
     const trip = {
       date: form.get('date'),
       time: form.get('time'),
+      quarry: form.get('quarry'), carrier: form.get('carrier'),
       casa: form.get('casa').trim(),
       transport: form.get('transport').trim(),
       type: form.get('type').trim(),
@@ -1150,7 +1156,7 @@ function EnrochementModule() {
     event.preventDefault()
     const form = new FormData(event.currentTarget)
     const changes = {
-      date: form.get('date'), time: form.get('time'), casa: form.get('casa').trim(),
+      date: form.get('date'), time: form.get('time'), quarry: form.get('quarry'), carrier: form.get('carrier'), casa: form.get('casa').trim(),
       transport: form.get('transport').trim(), type: form.get('type').trim(), plate: form.get('plate').trim(),
       driver: form.get('driver').trim(), tonnageKg: Number(form.get('tonnageKg')), site: form.get('site').trim(),
     }
@@ -1370,8 +1376,10 @@ function EnrochementModule() {
         <form className="enrochement-entry-form" onSubmit={addTrip}>
           <label>Date<input name="date" type="date" defaultValue={new Date().toISOString().slice(0, 10)} required /></label>
           <label>Heure <span className="optional">(facultatif)</span><input name="time" type="time" /></label>
+          <label>Carrière<select name="quarry" defaultValue=""><option value="">Choisir une carrière</option>{quarryOptions.map((item) => <option key={item}>{item}</option>)}</select></label>
+          <label>Transporteur<select name="carrier" defaultValue=""><option value="">Choisir un transporteur</option>{carrierOptions.map((item) => <option key={item}>{item}</option>)}</select></label>
           <label>Ticket Casa<input name="casa" placeholder="N° ticket Casa" /></label>
-          <label>LA Transport<input name="transport" placeholder="N° ticket transport" /></label>
+          <label>Ticket transport<input name="transport" placeholder="N° ticket transport" /></label>
           <label>Type<input name="type" list="enrochement-types" placeholder="Ex. 1/500" required /><datalist id="enrochement-types">{typeOptions.map((type) => <option key={type} value={type} />)}</datalist></label>
           <label>Plaque d’immatriculation<select name="plate" defaultValue="" required><option value="" disabled>Choisir une plaque</option>{plateOptions.map((plate) => <option key={plate} value={plate}>{plate}</option>)}</select></label>
           <label>Conducteur<select name="driver" defaultValue=""><option value="">Choisir un conducteur (facultatif)</option>{driverOptions.map((driver) => <option key={driver} value={driver}>{driver}</option>)}</select></label>
@@ -1388,8 +1396,10 @@ function EnrochementModule() {
             <div className="enrochement-entry-form">
               <label>Date<input name="date" type="date" defaultValue={editingTrip.date} required /></label>
               <label>Heure<input name="time" type="time" defaultValue={editingTrip.time || ''} /></label>
+              <label>Carrière<select name="quarry" defaultValue={editingTrip.quarry || ''}><option value="">Choisir une carrière</option>{quarryOptions.map((item) => <option key={item}>{item}</option>)}</select></label>
+              <label>Transporteur<select name="carrier" defaultValue={editingTrip.carrier || ''}><option value="">Choisir un transporteur</option>{carrierOptions.map((item) => <option key={item}>{item}</option>)}</select></label>
               <label>Ticket Casa<input name="casa" defaultValue={editingTrip.casa || ''} /></label>
-              <label>LA Transport<input name="transport" defaultValue={editingTrip.transport || ''} /></label>
+              <label>Ticket transport<input name="transport" defaultValue={editingTrip.transport || ''} /></label>
               <label>Type<select name="type" defaultValue={editingTrip.type} required>{typeOptions.map((type) => <option key={type} value={type}>{type}</option>)}</select></label>
               <label>Plaque d’immatriculation<select name="plate" defaultValue={editingTrip.plate || ''} required><option value="">Choisir une plaque</option>{plateOptions.map((plate) => <option key={plate} value={plate}>{plate}</option>)}</select></label>
               <label>Conducteur<select name="driver" defaultValue={editingTrip.driver || ''}><option value="">Aucun conducteur</option>{driverOptions.map((driver) => <option key={driver} value={driver}>{driver}</option>)}</select></label>
@@ -1398,7 +1408,7 @@ function EnrochementModule() {
               <div className="form-actions"><button type="submit" className="primary-button">Enregistrer les modifications</button></div>
             </div>
           </form>}
-          <div className="table-scroll"><table><thead><tr><th>Date</th><th>Heure</th><th>Casa</th><th>LA Transport</th><th>Type</th><th>Plaque</th><th>Conducteur</th><th>Tonnage</th><th>Site</th><th>Action</th></tr></thead><tbody>{visibleRecords.map((record) => <tr key={record.id}><td>{new Date(record.date + 'T00:00:00').toLocaleDateString('fr-TN')}</td><td>{record.time || '—'}</td><td>{record.casa || '—'}</td><td>{record.transport || '—'}</td><td>{record.type || '—'}</td><td><strong>{record.plate || '—'}</strong></td><td>{record.driver || '—'}</td><td>{numberFormat.format(record.tonnageKg / 1000)} t <small className="source-kg">({numberFormat.format(record.tonnageKg)} kg)</small></td><td>{record.site || '—'}</td><td><button className="edit-asset" onClick={() => setEditingTripId(record.id)}>Modifier</button></td></tr>)}</tbody></table></div>
+          <div className="table-scroll"><table><thead><tr><th>Date</th><th>Heure</th><th>Carrière</th><th>Transporteur</th><th>Ticket Casa</th><th>Ticket transport</th><th>Type</th><th>Plaque</th><th>Conducteur</th><th>Tonnage</th><th>Site</th><th>Action</th></tr></thead><tbody>{visibleRecords.map((record) => <tr key={record.id}><td>{new Date(record.date + 'T00:00:00').toLocaleDateString('fr-TN')}</td><td>{record.time || '—'}</td><td>{record.quarry || '—'}</td><td>{record.carrier || '—'}</td><td>{record.casa || '—'}</td><td>{record.transport || '—'}</td><td>{record.type || '—'}</td><td><strong>{record.plate || '—'}</strong></td><td>{record.driver || '—'}</td><td>{numberFormat.format(record.tonnageKg / 1000)} t <small className="source-kg">({numberFormat.format(record.tonnageKg)} kg)</small></td><td>{record.site || '—'}</td><td><button className="edit-asset" onClick={() => setEditingTripId(record.id)}>Modifier</button></td></tr>)}</tbody></table></div>
           <div className="table-pagination"><span>Page {page} sur {totalPages}</span><div><button disabled={page <= 1} onClick={() => setPage((current) => Math.max(1, current - 1))}>Précédent</button><button disabled={page >= totalPages} onClick={() => setPage((current) => Math.min(totalPages, current + 1))}>Suivant</button></div></div>
         </section> : !records.length ? <section className="panel enrochement-empty"><div className="enrochement-icon">◩</div><h2>Importe le fichier des voyages</h2><p>Le CSV contient 622 lignes de transport, avec les tickets Casa et transporteur, le type, la plaque, le tonnage et le site.</p><div className="enrochement-next-step">Tonnage total du fichier : 22 167,018 tonnes. Les dates seront attribuées à l’année choisie ci-dessus.</div></section> : null}
     </div>
