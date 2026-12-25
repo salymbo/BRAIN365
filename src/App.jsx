@@ -1168,7 +1168,7 @@ function EnrochementModule() {
     window.setTimeout(() => setHistoryMessage(''), 3500)
   }
 
-  async function importCsv(event) {
+  async function importCsv(event, replacePeriod = false) {
     const input = event.currentTarget
     const file = input.files?.[0]
     if (!file) return
@@ -1204,7 +1204,7 @@ function EnrochementModule() {
         : parseCsvLine(lines[headerIndex], delimiter).map(normalizeCsvHeader)
       const column = (names) => headers.findIndex((header) => names.includes(header))
       const columns = {
-        date: column(['date']), time: column(['heure', 'horaire', 'heuredarrivee']), casa: column(['casa', 'ncasa']), transport: column(['nlatransport', 'latransport', 'transport']),
+        date: column(['date']), time: column(['heure', 'horaire', 'heuredarrivee']), casa: column(['casa', 'ncasa']), transport: column(['nlatransport', 'latransport', 'transport']), quarry: column(['carriere']), carrier: column(['transporteur']),
         type: column(['type']), plate: column(['plaque', 'immatriculation', 'vehicule', 'camion']), driver: column(['chauffeur', 'conducteur', 'driver']),
         tonnage: column(['tonnage', 'kg', 'poids', 'poidskg']), site: column(['site', 'chantier', 'lieu']),
       }
@@ -1241,7 +1241,7 @@ function EnrochementModule() {
         if (!Number.isFinite(tonnageKg) || tonnageKg <= 0) return null
         const sourcePlate = get('plate')
         const vehicle = splitEnrochementPlateAndDriver(sourcePlate)
-        const record = { date: parsedDate, time: get('time'), casa: get('casa'), transport: get('transport'), type: normalizeEnrochementType(get('type')), plate: vehicle.plate, driver: get('driver') || vehicle.driver, tonnageKg, site: get('site') }
+        const record = { date: parsedDate, time: get('time'), quarry: get('quarry'), carrier: get('carrier'), casa: get('casa'), transport: get('transport'), type: normalizeEnrochementType(get('type')), plate: vehicle.plate, driver: get('driver') || vehicle.driver, tonnageKg, site: get('site') }
         record.sourceFile = file.name
         if (record.date > '2026-11-24') record.recordedAt = new Date().toISOString()
         record.id = enrochementTripKey(record)
@@ -1249,7 +1249,21 @@ function EnrochementModule() {
       }).filter(Boolean)
       if (!imported.length) throw new Error('Aucun voyage valide trouvé dans le fichier.')
       const importedIds = new Set(imported.map(enrochementTripKey))
-      setRecords((current) => normalizeEnrochementRecords([...imported, ...current.filter((record) => record.sourceFile !== file.name && !importedIds.has(enrochementTripKey(record)))]))
+      if (replacePeriod) {
+        if (imported.some((record) => record.date < '2026-09-01')) throw new Error('Le fichier contient des dates antérieures au 1er septembre 2026.')
+        const lastDate = imported.reduce((latest, record) => record.date > latest ? record.date : latest, '2026-09-01')
+        if (!window.confirm('Remplacer les voyages du 01/09/2026 au ' + lastDate + ' par ' + imported.length + ' lignes ? Une sauvegarde locale sera téléchargée.')) return
+        const backup = new Blob([JSON.stringify({ storageKey, savedAt: new Date().toISOString(), records }, null, 2)], { type: 'application/json' })
+        const url = URL.createObjectURL(backup)
+        const link = document.createElement('a')
+        link.href = url
+        link.download = 'Sauvegarde_Enrochement_' + Date.now() + '.json'
+        link.click()
+        URL.revokeObjectURL(url)
+        setRecords((current) => normalizeEnrochementRecords([...imported.map((record) => ({ ...record, replacementPeriod: '2026-09-01' })), ...current.filter((record) => record.date < '2026-09-01' || record.date > lastDate)]))
+      } else {
+        setRecords((current) => normalizeEnrochementRecords([...imported, ...current.filter((record) => record.sourceFile !== file.name && !importedIds.has(enrochementTripKey(record)))]))
+      }
       setMonthFilter('Tous les mois')
       setPage(1)
       const tonnes = imported.reduce((sum, record) => sum + record.tonnageKg, 0) / 1000
@@ -1374,7 +1388,7 @@ function EnrochementModule() {
         </section>
       </> : null}
       <section className="panel enrochement-entry-panel">
-        <div className="panel-header"><div><h2>Saisir un voyage</h2><p>Ajoute un voyage directement à l’historique d’enrochement.</p></div><label className="import-button">Importer le CSV<input type="file" accept=".csv,text/csv" onChange={importCsv} /></label></div>
+        <div className="panel-header"><div><h2>Saisir un voyage</h2><p>Ajoute un voyage directement à l’historique d’enrochement.</p></div><label className="import-button">Importer le CSV<input type="file" accept=".csv,text/csv" onChange={importCsv} /></label><label className="import-button">Remplacer depuis septembre 2026<input type="file" accept=".csv,text/csv" onChange={(event) => importCsv(event, true)} /></label></div>
         <form className="enrochement-entry-form" onSubmit={addTrip}>
           <label>Date<input name="date" type="date" defaultValue={new Date().toISOString().slice(0, 10)} required /></label>
           <label>Heure <span className="optional">(facultatif)</span><input name="time" type="time" /></label>
