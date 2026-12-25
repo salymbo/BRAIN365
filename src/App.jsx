@@ -1094,7 +1094,11 @@ function enrochementAllAdjustmentsKg() {
 }
 
 function replacementPeriodRecords(records) {
-  return records.filter((record) => record.date >= '2026-09-01')
+  const imported = records.filter((record) => record.replacementPeriod === '2026-09-01')
+  const lastImportedDate = imported.reduce((latest, record) => record.date > latest ? record.date : latest, '2026-09-01')
+  return records.filter((record) => record.date >= '2026-09-01' && (
+    record.replacementPeriod === '2026-09-01' || record.date > lastImportedDate
+  ))
 }
 
 function replacementTypeTotal(records, type) {
@@ -1705,7 +1709,15 @@ function App() {
     try { localEnrochement = JSON.parse(localStorage.getItem(enrochementKey) || '[]') } catch { localEnrochement = [] }
     const cloudEnrochement = Array.isArray(data[enrochementKey]) ? data[enrochementKey] : []
     if (localEnrochement.length) {
-      const mergedEnrochement = normalizeEnrochementRecords([...cloudEnrochement, ...localEnrochement])
+      const replacementSource = hasReplacementEnrochement(cloudEnrochement) ? cloudEnrochement : hasReplacementEnrochement(localEnrochement) ? localEnrochement : null
+      const lastReplacementDate = replacementSource?.filter((record) => record.replacementPeriod === '2026-09-01').reduce((latest, record) => record.date > latest ? record.date : latest, '2026-09-01')
+      const compatibleLocal = replacementSource === cloudEnrochement
+        ? localEnrochement.filter((record) => record.date < '2026-09-01' || record.date > lastReplacementDate || record.replacementPeriod === '2026-09-01')
+        : localEnrochement
+      const compatibleCloud = replacementSource === localEnrochement
+        ? cloudEnrochement.filter((record) => record.date < '2026-09-01' || record.date > lastReplacementDate || record.replacementPeriod === '2026-09-01')
+        : cloudEnrochement
+      const mergedEnrochement = normalizeEnrochementRecords([...compatibleCloud, ...compatibleLocal])
       if (mergedEnrochement.length > cloudEnrochement.length) {
         data[enrochementKey] = mergedEnrochement
         markCloudWritePending(enrochementKey, mergedEnrochement)
