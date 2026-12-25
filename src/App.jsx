@@ -1275,7 +1275,7 @@ function EnrochementModule() {
       setMonthFilter('Tous les mois')
       setPage(1)
       const tonnes = imported.reduce((sum, record) => sum + record.tonnageKg, 0) / 1000
-      setMessage(`${imported.length} voyages lus · ${new Intl.NumberFormat('fr-TN', { maximumFractionDigits: 3 }).format(tonnes)} t · ${file.name}. Historique mis à jour.`)
+      setMessage(`${imported.length} voyages lus · ${new Intl.NumberFormat('fr-TN', { minimumFractionDigits: 3, maximumFractionDigits: 3 }).format(tonnes)} t · ${file.name}. Historique mis à jour.`)
     } catch (error) {
       setMessage('Import impossible : ' + error.message)
     } finally {
@@ -1310,7 +1310,7 @@ function EnrochementModule() {
   const visibleRecords = filteredRecords.slice((page - 1) * pageSize, page * pageSize)
   const editingTrip = records.find((record) => record.id === editingTripId)
   const numberFormat = new Intl.NumberFormat('fr-TN', { maximumFractionDigits: 3 })
-  const overallTonnage = hasReplacementEnrochement(records) ? ['1/500', '1/3T', '25/40'].reduce((sum, type) => sum + replacementTypeTotal(records, type), 0) : Object.values(enrochementVerifiedBaseline.cumulativeSinceAugust).reduce((sum, value) => sum + value, 0) + newRecordsAfterVerifiedBaseline.reduce((sum, record) => sum + Number(record.tonnageKg || 0), 0) / 1000
+  const overallTonnage = hasReplacementEnrochement(records) ? Object.values(enrochementBeforeAugust2026Tonnes).reduce((sum, value) => sum + value, 0) + records.reduce((sum, record) => sum + Number(record.tonnageKg || 0), 0) / 1000 : Object.values(enrochementVerifiedBaseline.cumulativeSinceAugust).reduce((sum, value) => sum + value, 0) + newRecordsAfterVerifiedBaseline.reduce((sum, record) => sum + Number(record.tonnageKg || 0), 0) / 1000
   const monthlyTotals = [
     { key: 'before-2026-08', label: 'Avant août 2026', trips: null, tonnes500: enrochementBeforeAugust2026Tonnes['1/500'], tonnes3T: enrochementBeforeAugust2026Tonnes['1/3T'], tonnes2540: 0 },
     ...[...new Set(records.map((record) => record.date.slice(0, 7)))].sort().map((key) => {
@@ -1761,7 +1761,7 @@ function DashboardApp({ session, onLogout, syncStatus, syncError }) {
   const numberFormat = new Intl.NumberFormat('fr-TN', { maximumFractionDigits: 3 })
   const dashboardEnrochementIncrement = dashboardEnrochementRecords.filter((record) => record.recordedAt && Date.parse(record.recordedAt) >= Date.parse(enrochementVerifiedBaseline.recordedAfter))
   const dashboardTypeTotal = (type) => hasReplacementEnrochement(dashboardEnrochementRecords) ? replacementTypeTotal(dashboardEnrochementRecords, type) : Number(enrochementVerifiedBaseline.cumulativeSinceAugust[type] || 0) + dashboardEnrochementIncrement.filter((record) => normalizeEnrochementType(record.type) === type).reduce((sum, record) => sum + Number(record.tonnageKg || 0), 0) / 1000
-  const dashboardOverallTonnage = hasReplacementEnrochement(dashboardEnrochementRecords) ? ['1/500', '1/3T', '25/40'].reduce((sum, type) => sum + replacementTypeTotal(dashboardEnrochementRecords, type), 0) : Object.values(enrochementVerifiedBaseline.cumulativeSinceAugust).reduce((sum, value) => sum + value, 0) + dashboardEnrochementIncrement.reduce((sum, record) => sum + Number(record.tonnageKg || 0), 0) / 1000
+  const dashboardOverallTonnage = hasReplacementEnrochement(dashboardEnrochementRecords) ? Object.values(enrochementBeforeAugust2026Tonnes).reduce((sum, value) => sum + value, 0) + dashboardEnrochementRecords.reduce((sum, record) => sum + Number(record.tonnageKg || 0), 0) / 1000 : Object.values(enrochementVerifiedBaseline.cumulativeSinceAugust).reduce((sum, value) => sum + value, 0) + dashboardEnrochementIncrement.reduce((sum, record) => sum + Number(record.tonnageKg || 0), 0) / 1000
 
   const importBackupFile = async (event) => {
     const input = event.currentTarget
