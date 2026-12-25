@@ -1576,11 +1576,13 @@ function OperationsLedger({ category }) {
 
   return <main className="enrochement-page ledger-page">
     <div className="fuel-title-row"><div><div className="eyebrow">GESTION DES OPÉRATIONS</div><h1>{category}</h1><p>{config.intro}</p></div></div>
-    <div className="fuel-summary ledger-summary">
+    {category === 'Accropodes' ? <div className="fuel-summary ledger-summary">
+      {['2 m³', '4 m³', '5 m³'].map((size) => <article className="fuel-summary-card" key={size}><span>Accropodes · {size}</span><strong>{numberFormat.format(records.filter((record) => String(record.product || '').replace(/\s/g, '').toLowerCase() === size.replace(/\s/g, '').toLowerCase()).reduce((sum, record) => sum + Number(record.quantity || 0), 0))} <small>pièces</small></strong></article>)}
+    </div> : <>    <div className="fuel-summary ledger-summary">
       <article className="fuel-summary-card"><span>{config.quantityLabel} total</span><strong>{numberFormat.format(totalQuantity)} <small>{config.quantityUnit}</small></strong></article>
       <article className="fuel-summary-card"><span>{config.quantityLabel} ce mois</span><strong>{numberFormat.format(monthQuantity)} <small>{config.quantityUnit}</small></strong></article>
       <article className="fuel-summary-card"><span>Opérations enregistrées</span><strong>{numberFormat.format(records.length)}</strong></article>
-    </div>
+    </div></>}
     <section className="panel enrochement-entry-panel ledger-entry-panel">
       <div className="panel-header"><div><h2>{editingId ? 'Modifier une opération' : config.entryTitle}</h2><p>Saisis une opération ou importe les lignes d’un fichier CSV.</p></div></div>
       <form className="enrochement-entry-form" key={editingId || 'new'} onSubmit={saveEntry}>
