@@ -1358,7 +1358,7 @@ function EnrochementModule() {
           <article className="fuel-summary-card"><span>Total</span><strong>{numberFormat.format(Object.values(enrochementBeforeAugust2026Tonnes).reduce((sum, value) => sum + value, 0))} <small>t</small></strong><small className="summary-hint">Historique</small></article>
         </div></section>
       </div>}
-      <div className="enrochement-import-tools"><label>Année utilisée si absente du fichier<input type="number" min="2000" max="2100" value={year} onChange={(event) => setYear(event.target.value)} /></label><label className="import-button">Importer le CSV<input type="file" accept=".csv,text/csv" onChange={importCsv} /></label></div>
+      <div className="enrochement-import-tools"><label>Année utilisée si absente du fichier<input type="number" min="2000" max="2100" value={year} onChange={(event) => setYear(event.target.value)} /></label></div>
       {message && <p className={`import-message import-feedback ${message.startsWith('Import impossible') ? 'import-error' : ''}`} role="status" style={{ fontSize: 14, padding: '10px 12px', borderRadius: 6, background: message.startsWith('Import impossible') ? '#fff0f0' : '#eaf7f0', color: message.startsWith('Import impossible') ? '#b42318' : '#216b48' }}>{message}</p>}
       {records.length ? <>
         <section className="panel enrochement-month-panel"><div className="panel-header"><div><h2>Tonnage par mois</h2><p>{monthlyTotals.length} périodes · historique avant août inclus</p></div><div className="enrochement-chart-legend"><span><i className="legend-500" />1/500</span><span><i className="legend-3t" />1/3T</span><span><i className="legend-2540" />25/40</span></div></div>
@@ -1374,7 +1374,7 @@ function EnrochementModule() {
         </section>
       </> : null}
       <section className="panel enrochement-entry-panel">
-        <div className="panel-header"><div><h2>Saisir un voyage</h2><p>Ajoute un voyage directement à l’historique d’enrochement.</p></div></div>
+        <div className="panel-header"><div><h2>Saisir un voyage</h2><p>Ajoute un voyage directement à l’historique d’enrochement.</p></div><label className="import-button">Importer le CSV<input type="file" accept=".csv,text/csv" onChange={importCsv} /></label></div>
         <form className="enrochement-entry-form" onSubmit={addTrip}>
           <label>Date<input name="date" type="date" defaultValue={new Date().toISOString().slice(0, 10)} required /></label>
           <label>Heure <span className="optional">(facultatif)</span><input name="time" type="time" /></label>
