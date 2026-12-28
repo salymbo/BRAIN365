@@ -457,7 +457,7 @@ function FuelModule() {
           <label>Quantité reçue (litres)<input name="liters" type="number" min="0.01" step="0.01" placeholder="Ex. 10000" required /></label>
           <label>Fournisseur <span className="optional">(facultatif)</span><input name="supplier" placeholder="Nom du fournisseur" /></label>
           <label>Bon de livraison <span className="optional">(facultatif)</span><input name="reference" placeholder="N° du bon" /></label>
-          <div className="form-actions"><button type="submit" className="primary-button">＋ Enregistrer la réception</button></div>
+          <div className="form-actions"><button type="submit" className="primary-button delivery-submit-button">＋ Enregistrer la réception</button></div>
         </form>
         {deliveryMessage && <p className="import-message" role="status">{deliveryMessage}</p>}
         {deliveries.length > 0 && <div className="delivery-history"><strong>Réceptions enregistrées</strong>{deliveries.slice(0, 5).map((delivery) => <div className="delivery-row" key={delivery.id}><span>{new Date(`${delivery.date}T00:00:00`).toLocaleDateString('fr-TN')}</span><span>{delivery.supplier}</span><strong>+{numberFormat.format(delivery.liters)} L</strong></div>)}</div>}
