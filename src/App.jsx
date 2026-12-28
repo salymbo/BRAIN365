@@ -253,7 +253,7 @@ function FuelModule() {
     const record = {
       id: crypto.randomUUID(),
       date: form.get('date'),
-      equipment: form.get('equipment'),
+      equipment: String(form.get('equipment') || '').trim(),
       driver: form.get('driver') || '—',
       ficheConso: form.get('ficheConso').trim(),
       liters: Number(form.get('liters')),
@@ -273,7 +273,7 @@ function FuelModule() {
     const form = new FormData(event.currentTarget)
     const changes = {
       date: form.get('date'),
-      equipment: form.get('equipment'),
+      equipment: String(form.get('equipment') || '').trim(),
       driver: form.get('driver') || '—',
       ficheConso: form.get('ficheConso').trim(),
       liters: Number(form.get('liters')),
@@ -429,7 +429,7 @@ function FuelModule() {
       <section className="panel fuel-form-panel"><div className="panel-header"><div><h2>Saisir une consommation</h2><p>Ajoutez une consommation journalière ou importez un fichier CSV.</p></div><label className="import-button">Importer un CSV<input type="file" accept=".csv,text/csv" onChange={importCsv} /></label></div>
         <form className="fuel-form" onSubmit={addRecord}>
           <label>Date<input name="date" type="date" defaultValue={new Date().toISOString().slice(0, 10)} required /></label>
-          <label>Engin / véhicule<select name="equipment" defaultValue="" required><option value="" disabled>Choisir un engin ou un véhicule</option>{fuelEquipmentOptions.map((equipment) => <option key={equipment} value={equipment}>{equipment}</option>)}</select></label>
+          <label>Engin / véhicule<input name="equipment" list="fuel-equipment-options" placeholder="Choisir ou saisir un engin / véhicule" autoComplete="off" required /><datalist id="fuel-equipment-options">{fuelEquipmentOptions.map((equipment) => <option key={equipment} value={equipment} />)}</datalist></label>
           <label>Chauffeur / responsable <span className="optional">(facultatif)</span><select name="driver" defaultValue=""><option value="">Choisir un nom</option>{fuelDriverOptions.map((driver) => <option key={driver} value={driver}>{driver}</option>)}</select></label>
           <label>Fiche conso N° <span className="optional">(carnet papier)</span><input name="ficheConso" type="text" placeholder="N° de la fiche" /></label>
           <label>Consommation (litres)<input name="liters" type="number" min="0.01" step="0.01" placeholder="Ex. 120" required /></label>
@@ -469,7 +469,7 @@ function FuelModule() {
           <div className="fleet-edit-heading"><strong>Modifier la consommation du {new Date(editingRecord.date + 'T00:00:00').toLocaleDateString('fr-TN')}</strong><button type="button" onClick={() => setEditingRecordId(null)}>Annuler</button></div>
           <div className="fuel-record-edit-fields">
             <label>Date<input name="date" type="date" defaultValue={editingRecord.date} required /></label>
-            <label>Engin / véhicule<select name="equipment" defaultValue={editingRecord.equipment} required>{fuelEquipmentOptions.map((equipment) => <option key={equipment} value={equipment}>{equipment}</option>)}</select></label>
+            <label>Engin / véhicule<input name="equipment" list="fuel-equipment-options" defaultValue={editingRecord.equipment} required /></label>
             <label>Chauffeur / responsable<select name="driver" defaultValue={editingRecord.driver === '—' ? '' : editingRecord.driver}><option value="">Choisir un nom</option>{fuelDriverOptions.map((driver) => <option key={driver} value={driver}>{driver}</option>)}</select></label>
             <label>Fiche conso N°<input name="ficheConso" type="text" defaultValue={editingRecord.ficheConso || ''} /></label>
             <label>Consommation (litres)<input name="liters" type="number" min="0.01" step="0.01" defaultValue={editingRecord.liters} required /></label>
