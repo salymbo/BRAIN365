@@ -1517,7 +1517,7 @@ const ledgerConfigs = {
       { name: 'product', label: 'Type d’huile / lubrifiant', required: true, options: ['Huile 15W40', 'Huile 90', 'Huile 46', 'Huile ATF', 'Refroidisseur', 'Graisse', 'Crystal Cure : Agent de démoulage biodégradable', 'HT001 : Produit de cure pour bétons et mortiers'] },
       { name: 'quantity', label: 'Quantité (L)', type: 'number', required: true, placeholder: 'Ex. 20' },
       { name: 'equipment', label: 'Engin / véhicule', placeholder: 'Engin concerné' },
-      { name: 'supplier', label: 'Fournisseur', placeholder: 'Nom du fournisseur' },
+      { name: 'supplier', label: 'Mécanicien', placeholder: 'Nom du mécanicien' },
       { name: 'reference', label: 'Référence / bon', placeholder: 'N° du bon' },
     ],
   },
@@ -1603,7 +1603,7 @@ function OperationsLedger({ category }) {
         quantity: findColumn(quantityNames),
         site: findColumn(['site', 'chantier', 'lieu']),
         equipment: findColumn(['engin', 'vehicule', 'equipement', 'machine']),
-        supplier: findColumn(['fournisseur', 'supplier']),
+        supplier: findColumn(category === 'Huiles' ? ['mecanicien', 'fournisseur', 'supplier'] : ['fournisseur', 'supplier']),
         status: findColumn(['statut', 'status', 'approbation']),
         reference: findColumn(['reference', 'bon', 'bon livraison', 'numero bon', 'n bon', 'ticket']),
       }
@@ -1662,7 +1662,7 @@ function OperationsLedger({ category }) {
     </section>
     <section className="panel enrochement-table-panel ledger-history-panel">
       <div className="panel-header enrochement-table-header"><div><h2>Historique</h2><p>{visibleRecords.length} opération{visibleRecords.length === 1 ? '' : 's'} affichée{visibleRecords.length === 1 ? '' : 's'}</p></div><div className="enrochement-filters"><select aria-label="Filtrer par mois" value={monthFilter} onChange={(event) => setMonthFilter(event.target.value)}><option>Tous les mois</option>{monthOptions.map((month) => <option key={month} value={month}>{monthLabel(month)}</option>)}</select><input aria-label="Rechercher une opération" placeholder="Produit, site, engin…" value={search} onChange={(event) => setSearch(event.target.value)} /></div></div>
-      {visibleRecords.length ? <div className="table-scroll"><table><thead><tr><th>Date</th><th>Désignation</th><th>{config.quantityLabel}</th><th>{category === 'Accropodes' ? 'Site' : category === 'Béton' ? 'Chantier' : 'Engin / véhicule'}</th>{category === 'Accropodes' ? <th>Statut</th> : <th>Fournisseur</th>}<th>Référence</th><th>Action</th></tr></thead><tbody>{visibleRecords.map((record) => <tr key={record.id}><td>{new Date(`${record.date}T00:00:00`).toLocaleDateString('fr-TN')}</td><td><strong>{record.product || category}</strong></td><td>{numberFormat.format(record.quantity)} {config.quantityUnit}</td><td>{rowValue(record, category === 'Béton' || category === 'Accropodes' ? 'site' : 'equipment')}</td><td>{rowValue(record, category === 'Accropodes' ? 'status' : 'supplier')}</td><td>{rowValue(record, 'reference')}</td><td><button className="edit-asset" onClick={() => setEditingId(record.id)}>Modifier</button></td></tr>)}</tbody></table></div> : <div className="empty-history"><span>{category === 'Béton' ? '▤' : '◉'}</span><strong>Aucune opération enregistrée</strong><p>Importe un CSV ou saisis une première opération ci-dessus.</p></div>}
+      {visibleRecords.length ? <div className="table-scroll"><table><thead><tr><th>Date</th><th>Désignation</th><th>{config.quantityLabel}</th><th>{category === 'Accropodes' ? 'Site' : category === 'Béton' ? 'Chantier' : 'Engin / véhicule'}</th>{category === 'Accropodes' ? <th>Statut</th> : <th>{category === 'Huiles' ? 'Mécanicien' : 'Fournisseur'}</th>}<th>Référence</th><th>Action</th></tr></thead><tbody>{visibleRecords.map((record) => <tr key={record.id}><td>{new Date(`${record.date}T00:00:00`).toLocaleDateString('fr-TN')}</td><td><strong>{record.product || category}</strong></td><td>{numberFormat.format(record.quantity)} {config.quantityUnit}</td><td>{rowValue(record, category === 'Béton' || category === 'Accropodes' ? 'site' : 'equipment')}</td><td>{rowValue(record, category === 'Accropodes' ? 'status' : 'supplier')}</td><td>{rowValue(record, 'reference')}</td><td><button className="edit-asset" onClick={() => setEditingId(record.id)}>Modifier</button></td></tr>)}</tbody></table></div> : <div className="empty-history"><span>{category === 'Béton' ? '▤' : '◉'}</span><strong>Aucune opération enregistrée</strong><p>Importe un CSV ou saisis une première opération ci-dessus.</p></div>}
     </section>
   </main>
 }
