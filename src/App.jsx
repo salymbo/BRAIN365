@@ -1510,7 +1510,7 @@ const ledgerConfigs = {
     quantityAliases: ['quantite', 'quantitel', 'litres', 'litre', 'volume', 'huile'],
     fields: [
       { name: 'date', label: 'Date', type: 'date', required: true },
-      { name: 'product', label: 'Type d’huile / lubrifiant', required: true, placeholder: 'Ex. huile moteur 15W40' },
+      { name: 'product', label: 'Type d’huile / lubrifiant', required: true, options: ['Huile 15W40', 'Huile 90', 'Huile 46', 'Huile ATF', 'Refroidisseur', 'Graisse', 'Crystal Cure : Agent de démoulage biodégradable', 'HT001 : Produit de cure pour bétons et mortiers'] },
       { name: 'quantity', label: 'Quantité (L)', type: 'number', required: true, placeholder: 'Ex. 20' },
       { name: 'equipment', label: 'Engin / véhicule', placeholder: 'Engin concerné' },
       { name: 'supplier', label: 'Fournisseur', placeholder: 'Nom du fournisseur' },
