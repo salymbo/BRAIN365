@@ -1639,7 +1639,18 @@ function OperationsLedger({ category }) {
 
   return <main className="enrochement-page ledger-page">
     <div className="fuel-title-row"><div><div className="eyebrow">GESTION DES OPÉRATIONS</div><h1>{category}</h1><p>{config.intro}</p></div></div>
-    {category === 'Huiles' ? <><div className="fuel-summary ledger-summary"><article className="fuel-summary-card"><span>Alimentation de stock</span><strong>{numberFormat.format(oilReceived)} <small>L</small></strong></article><article className="fuel-summary-card"><span>Consommation</span><strong>{numberFormat.format(oilConsumed)} <small>L</small></strong></article><article className="fuel-summary-card"><span>Solde des mouvements</span><strong>{numberFormat.format(oilReceived - oilConsumed)} <small>L</small></strong></article></div></> : category === 'Béton' ? <>
+    {category === 'Huiles' ? <section className="oil-type-summaries">
+      {[...new Set([...(ledgerConfigs.Huiles.fields.find((field) => field.name === 'product')?.options || []), ...records.map((record) => record.product).filter(Boolean)])].map((product) => {
+        const productRecords = records.filter((record) => record.product === product)
+        const received = productRecords.filter(isOilReceipt).reduce((sum, record) => sum + Number(record.quantity || 0), 0)
+        const consumed = productRecords.filter((record) => !isOilReceipt(record)).reduce((sum, record) => sum + Number(record.quantity || 0), 0)
+        return <section className="enrochement-month-summary-group" key={product}><h2>{product}</h2><div className="fuel-summary ledger-summary">
+          <article className="fuel-summary-card"><span>Alimentation de stock</span><strong>{numberFormat.format(received)} <small>L</small></strong></article>
+          <article className="fuel-summary-card"><span>Consommation</span><strong>{numberFormat.format(consumed)} <small>L</small></strong></article>
+          <article className="fuel-summary-card"><span>Solde des mouvements</span><strong>{numberFormat.format(received - consumed)} <small>L</small></strong></article>
+        </div></section>
+      })}
+    </section> : category === 'Béton' ? <>
       <section className="enrochement-month-summary-group"><h2>Cumul des volumes</h2><div className="fuel-summary ledger-summary">
         {concreteTypes.map((type) => <article className="fuel-summary-card" key={type}><span>{type}</span><strong>{numberFormat.format(records.filter((record) => concreteTypeOf(record.product) === type.toUpperCase()).reduce((sum, record) => sum + Number(record.quantity || 0), 0))} <small>m³</small></strong></article>)}
         <article className="fuel-summary-card"><span>Total</span><strong>{numberFormat.format(totalQuantity)} <small>m³</small></strong></article>
