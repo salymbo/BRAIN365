@@ -165,6 +165,15 @@ function readReservoirBaseline() {
   } catch { return loadReservoirBaseline() }
 }
 
+function getFuelEquipmentOptions() {
+  let fleetAssets = [], fuelRecords = []
+  try { fleetAssets = JSON.parse(localStorage.getItem('sotutrasm-fleet-assets') || '[]') } catch { /* use built-in list */ }
+  try { fuelRecords = JSON.parse(localStorage.getItem(fuelStorageKey) || '[]') } catch { /* use built-in list */ }
+  const additional = [...fleetAssets.map((asset) => asset.name), ...fuelRecords.map((record) => record.equipment)]
+    .map((name) => typeof name === 'string' ? name.trim() : '').filter(Boolean).sort((a, b) => a.localeCompare(b, 'fr'))
+  return [...new Set([...defaultFuelEquipment, ...additional])]
+}
+
 function FuelModule() {
   const [records, setRecords] = useState(loadFuelRecords)
   const [customDrivers, setCustomDrivers] = useState(() => {
@@ -193,12 +202,7 @@ function FuelModule() {
   const [saved, setSaved] = useState(false)
   const [importMessage, setImportMessage] = useState('')
   const [deliveryMessage, setDeliveryMessage] = useState('')
-  const fuelEquipmentOptions = (() => {
-    let fleetAssets = []
-    try { fleetAssets = JSON.parse(localStorage.getItem('sotutrasm-fleet-assets') || '[]') } catch { /* use the built-in equipment list */ }
-    const additionalAssets = [...fleetAssets.map((asset) => asset.name), ...records.map((record) => record.equipment)].map((name) => name && name.trim()).filter(Boolean).sort((a, b) => a.localeCompare(b, 'fr'))
-    return [...new Set([...defaultFuelEquipment, ...additionalAssets])]
-  })()
+  const fuelEquipmentOptions = getFuelEquipmentOptions()
   const fuelDriverOptions = (() => {
     let fleetAssets = []
     try { fleetAssets = JSON.parse(localStorage.getItem('sotutrasm-fleet-assets') || '[]') } catch { /* use the built-in driver list */ }
@@ -1651,7 +1655,7 @@ function OperationsLedger({ category }) {
     <section className="panel enrochement-entry-panel ledger-entry-panel">
       <div className="panel-header"><div><h2>{editingId ? 'Modifier une opération' : config.entryTitle}</h2><p>Saisis une opération ou importe les lignes d’un fichier CSV.</p></div></div>
       <form className="enrochement-entry-form" key={editingId || 'new'} onSubmit={saveEntry}>
-        {config.fields.map((field) => <label key={field.name}>{field.label}{field.options ? <select name={field.name} defaultValue={editingRecord?.[field.name] ?? ''} required={field.required}><option value="">Sélectionner</option>{[...new Set([...field.options, ...(editingRecord?.[field.name] ? [editingRecord[field.name]] : [])])].map((option) => <option key={option} value={option}>{option}</option>)}</select> : <input name={field.name} type={field.type || 'text'} min={field.type === 'number' ? (category === 'Accropodes' ? '1' : '0.001') : undefined} step={field.type === 'number' ? (category === 'Accropodes' ? '1' : '0.001') : undefined} placeholder={field.placeholder} defaultValue={editingRecord?.[field.name] ?? (field.name === 'date' ? today : '')} required={field.required} />}</label>)}
+        {config.fields.map((field) => <label key={field.name}>{field.label}{category === 'Huiles' && field.name === 'equipment' ? <><input name="equipment" list="oil-equipment-options" defaultValue={editingRecord?.equipment ?? ''} placeholder="Choisir ou saisir un engin / véhicule" autoComplete="off" /><datalist id="oil-equipment-options">{getFuelEquipmentOptions().map((equipment) => <option key={equipment} value={equipment} />)}</datalist></> : field.options ? <select name={field.name} defaultValue={editingRecord?.[field.name] ?? ''} required={field.required}><option value="">Sélectionner</option>{[...new Set([...field.options, ...(editingRecord?.[field.name] ? [editingRecord[field.name]] : [])])].map((option) => <option key={option} value={option}>{option}</option>)}</select> : <input name={field.name} type={field.type || 'text'} min={field.type === 'number' ? (category === 'Accropodes' ? '1' : '0.001') : undefined} step={field.type === 'number' ? (category === 'Accropodes' ? '1' : '0.001') : undefined} placeholder={field.placeholder} defaultValue={editingRecord?.[field.name] ?? (field.name === 'date' ? today : '')} required={field.required} />}</label>)}
         <div className="form-actions"><button type="submit" className="primary-button">{editingId ? 'Enregistrer les modifications' : '＋ Enregistrer'}</button>{editingId && <button type="button" className="edit-asset" onClick={() => setEditingId(null)}>Annuler</button>}<label className="import-button">Importer le CSV<input type="file" accept=".csv,text/csv" onChange={importCsv} /></label></div>
       </form>
       {message && <p className="import-message" role="status">{message}</p>}
