@@ -115,3 +115,11 @@ nav { margin-top:35px; }.nav-caption { margin-bottom:11px; }.nav-item { width:10
 
 .delivery-submit-button { background: #c62828; border-color: #c62828; color: #fff; }
 .delivery-submit-button:hover { background: #a91f1f; border-color: #a91f1f; }
+
+.fuel-collapsible > summary { display:flex; align-items:center; justify-content:space-between; gap:16px; cursor:pointer; list-style:none; }
+.fuel-collapsible > summary::-webkit-details-marker { display:none; }
+.fuel-collapsible > summary strong { display:block; font-size:1.15rem; color:#172b43; }
+.fuel-collapsible > summary small { display:block; margin-top:5px; color:#65758a; }
+.fuel-collapsible > summary i { font-style:normal; font-size:1.6rem; color:#315a90; transition:transform .15s; }
+.fuel-collapsible[open] > summary i { transform:rotate(180deg); }
+.fuel-collapse-content { padding-top:18px; }

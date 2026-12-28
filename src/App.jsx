@@ -430,7 +430,7 @@ function FuelModule() {
           )}
         </div>
       ) : null}
-      <section className="panel fuel-form-panel"><div className="panel-header"><div><h2>Saisir une consommation</h2><p>Ajoutez une consommation journalière ou importez un fichier CSV.</p></div><label className="import-button">Importer un CSV<input type="file" accept=".csv,text/csv" onChange={importCsv} /></label></div>
+      <details className="panel fuel-form-panel fuel-collapsible"><summary><span><strong>Saisir une consommation</strong><small>Ajoutez une consommation journalière ou importez un fichier CSV.</small></span><i aria-hidden="true">⌄</i></summary><div className="fuel-collapse-content"><label className="import-button">Importer un CSV<input type="file" accept=".csv,text/csv" onChange={importCsv} /></label>
         <form className="fuel-form" onSubmit={addRecord}>
           <label>Date<input name="date" type="date" defaultValue={new Date().toISOString().slice(0, 10)} required /></label>
           <label>Engin / véhicule<input name="equipment" list="fuel-equipment-options" placeholder="Choisir ou saisir un engin / véhicule" autoComplete="off" required /><datalist id="fuel-equipment-options">{fuelEquipmentOptions.map((equipment) => <option key={equipment} value={equipment} />)}</datalist></label>
@@ -443,9 +443,8 @@ function FuelModule() {
           <div className="form-actions">{saved && <span className="save-confirmation">✓ Consommation enregistrée</span>}<button type="submit" className="primary-button">＋ Ajouter la consommation</button></div>
         </form>
         {importMessage && <p className="import-message" role="status">{importMessage}</p>}
-      </section>
-      <section className="panel driver-manager-panel">
-        <div className="panel-header"><div><h2>Gérer les chauffeurs</h2><p>Ajoute un nom pour le retrouver dans la liste de saisie carburant.</p></div></div>
+      </div></details>
+      <details className="panel driver-manager-panel fuel-collapsible"><summary><span><strong>Gérer les chauffeurs</strong><small>Ajoute un nom pour le retrouver dans la liste de saisie carburant.</small></span><i aria-hidden="true">⌄</i></summary><div className="fuel-collapse-content">
         <form className="driver-manager-form" onSubmit={addDriver}>
           <label htmlFor="new-fuel-driver">Nom du chauffeur</label>
           <input id="new-fuel-driver" value={newDriverName} onChange={(event) => setNewDriverName(event.target.value)} placeholder="Ex. Mohamed Ben Ali" />
@@ -453,9 +452,8 @@ function FuelModule() {
         </form>
         {driverMessage && <p className="import-message" role="status">{driverMessage}</p>}
         {customDrivers.length > 0 && <div className="driver-manager-list"><strong>Chauffeurs ajoutés</strong>{customDrivers.map((driver) => <div className="driver-manager-row" key={driver}><span>{driver}</span><button type="button" className="delete-asset" onClick={() => removeDriver(driver)}>Retirer</button></div>)}</div>}
-      </section>
-      <section className="panel delivery-panel">
-        <div className="panel-header"><div><h2>Enregistrer une réception de gasoil</h2><p>Une livraison augmente le stock disponible à partir de la quantité saisie.</p></div></div>
+      </div></details>
+      <details className="panel delivery-panel fuel-collapsible"><summary><span><strong>Enregistrer une réception de gasoil</strong><small>Une livraison augmente le stock disponible à partir de la quantité saisie.</small></span><i aria-hidden="true">⌄</i></summary><div className="fuel-collapse-content">
         <form className="delivery-form" onSubmit={addDelivery}>
           <label>Date de réception<input name="date" type="date" defaultValue={new Date().toISOString().slice(0, 10)} required /></label>
           <label>Quantité reçue (litres)<input name="liters" type="number" min="0.01" step="0.01" placeholder="Ex. 10000" required /></label>
@@ -465,7 +463,7 @@ function FuelModule() {
         </form>
         {deliveryMessage && <p className="import-message" role="status">{deliveryMessage}</p>}
         {deliveries.length > 0 && <div className="delivery-history"><strong>Réceptions enregistrées</strong>{deliveries.slice(0, 5).map((delivery) => <div className="delivery-row" key={delivery.id}><span>{new Date(`${delivery.date}T00:00:00`).toLocaleDateString('fr-TN')}</span><span>{delivery.supplier}</span><strong>+{numberFormat.format(delivery.liters)} L</strong></div>)}</div>}
-      </section>
+      </div></details>
       <section className="panel fuel-history">
         <div className="panel-header"><div><h2>Consommation par jour</h2><p>{records.length ? `${records.length} journées · ${numberFormat.format(totalLiters)} L au total` : 'Les données importées et saisies apparaîtront ici.'}</p></div></div>
         {recordEditMessage && <p className="import-message" role="status">{recordEditMessage}</p>}
