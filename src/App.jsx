@@ -1536,6 +1536,10 @@ function OperationsLedger({ category }) {
   const currentMonth = today.slice(0, 7)
   const totalQuantity = records.reduce((sum, record) => sum + Number(record.quantity || 0), 0)
   const monthQuantity = records.filter((record) => record.date?.startsWith(currentMonth)).reduce((sum, record) => sum + Number(record.quantity || 0), 0)
+  const concreteMonthKeys = [...new Set([currentMonth, ...records.map((record) => record.date?.slice(0, 7)).filter(Boolean)])].sort().reverse()
+  const concreteMonthLabel = (month) => new Date(month + '-01T12:00:00').toLocaleDateString('fr-TN', { month: 'long', year: 'numeric' })
+  const concreteTypeOf = (product) => String(product || '').trim().replace(/\s+/g, ' ').toUpperCase().replace(/^HRS 350$/, '300 CPA')
+  const concreteMonthlyVolume = (month, type) => records.filter((record) => record.date?.startsWith(month) && (!type || concreteTypeOf(record.product) === type.toUpperCase())).reduce((sum, record) => sum + Number(record.quantity || 0), 0)
   const monthOptions = [...new Set(records.map((record) => record.date?.slice(0, 7)).filter(Boolean))].sort().reverse()
   const visibleRecords = records.filter((record) => {
     const text = [record.date, record.product, record.site, record.equipment, record.supplier, record.status, record.reference].join(' ').toLocaleLowerCase('fr')
@@ -1624,7 +1628,16 @@ function OperationsLedger({ category }) {
 
   return <main className="enrochement-page ledger-page">
     <div className="fuel-title-row"><div><div className="eyebrow">GESTION DES OPÉRATIONS</div><h1>{category}</h1><p>{config.intro}</p></div></div>
-    {category === 'Accropodes' ? <><div className="fuel-summary ledger-summary">
+    {category === 'Béton' ? <>
+      <section className="enrochement-month-summary-group"><h2>Cumul des volumes</h2><div className="fuel-summary ledger-summary">
+        {concreteTypes.map((type) => <article className="fuel-summary-card" key={type}><span>{type}</span><strong>{numberFormat.format(records.filter((record) => concreteTypeOf(record.product) === type.toUpperCase()).reduce((sum, record) => sum + Number(record.quantity || 0), 0))} <small>m³</small></strong></article>)}
+        <article className="fuel-summary-card"><span>Total</span><strong>{numberFormat.format(totalQuantity)} <small>m³</small></strong></article>
+      </div></section>
+      {concreteMonthKeys.map((month) => <section className="enrochement-month-summary-group" key={month}><h2>{concreteMonthLabel(month)}{month === currentMonth ? ' · Mois en cours' : ''}</h2><div className="fuel-summary ledger-summary">
+        {concreteTypes.map((type) => <article className="fuel-summary-card" key={type}><span>{type}</span><strong>{numberFormat.format(concreteMonthlyVolume(month, type))} <small>m³</small></strong></article>)}
+        <article className="fuel-summary-card"><span>Total</span><strong>{numberFormat.format(concreteMonthlyVolume(month))} <small>m³</small></strong></article>
+      </div></section>)}
+    </> : category === 'Accropodes' ? <><div className="fuel-summary ledger-summary">
       {['2 m³', '4 m³', '5 m³'].map((size) => <article className="fuel-summary-card" key={size}><span>Accropodes · {size}</span><strong>{numberFormat.format(records.filter((record) => String(record.product || '').replace(/\s/g, '').toLowerCase() === size.replace(/\s/g, '').toLowerCase()).reduce((sum, record) => sum + Number(record.quantity || 0), 0))} <small>pièces</small></strong></article>)}
     </div><div className="fuel-summary ledger-summary">
       {['Non Conformes', 'Seggrégés', 'Autre Chantier'].map((status) => <article className="fuel-summary-card" key={status}><span>{status}</span><strong>{numberFormat.format(records.filter((record) => String(record.status || '').trim().toLocaleLowerCase('fr') === status.toLocaleLowerCase('fr')).reduce((sum, record) => sum + Number(record.quantity || 0), 0))} <small>pièces</small></strong></article>)}
