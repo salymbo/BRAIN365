@@ -1514,6 +1514,7 @@ const ledgerConfigs = {
     quantityAliases: ['quantite', 'quantitel', 'litres', 'litre', 'volume', 'huile'],
     fields: [
       { name: 'date', label: 'Date', type: 'date', required: true },
+      { name: 'movement', label: 'Type de mouvement', required: true, options: ['Alimentation de stock', 'Consommation'] },
       { name: 'product', label: 'Type d’huile / lubrifiant', required: true, options: ['Huile 15W40', 'Huile 90', 'Huile 46', 'Huile ATF', 'Refroidisseur', 'Graisse', 'Crystal Cure : Agent de démoulage biodégradable', 'HT001 : Produit de cure pour bétons et mortiers'] },
       { name: 'quantity', label: 'Quantité (L)', type: 'number', required: true, placeholder: 'Ex. 20' },
       { name: 'equipment', label: 'Engin / véhicule', placeholder: 'Engin concerné' },
@@ -1539,6 +1540,9 @@ function OperationsLedger({ category }) {
 
   const today = new Date().toISOString().slice(0, 10)
   const currentMonth = today.slice(0, 7)
+  const isOilReceipt = (record) => record.movement === 'Alimentation de stock'
+  const oilReceived = records.filter(isOilReceipt).reduce((sum, record) => sum + Number(record.quantity || 0), 0)
+  const oilConsumed = records.filter((record) => !isOilReceipt(record)).reduce((sum, record) => sum + Number(record.quantity || 0), 0)
   const totalQuantity = records.reduce((sum, record) => sum + Number(record.quantity || 0), 0)
   const monthQuantity = records.filter((record) => record.date?.startsWith(currentMonth)).reduce((sum, record) => sum + Number(record.quantity || 0), 0)
   const concreteMonthKeys = [...new Set([currentMonth, ...records.map((record) => record.date?.slice(0, 7)).filter(Boolean)])].sort().reverse()
@@ -1547,7 +1551,7 @@ function OperationsLedger({ category }) {
   const concreteMonthlyVolume = (month, type) => records.filter((record) => record.date?.startsWith(month) && (!type || concreteTypeOf(record.product) === type.toUpperCase())).reduce((sum, record) => sum + Number(record.quantity || 0), 0)
   const monthOptions = [...new Set(records.map((record) => record.date?.slice(0, 7)).filter(Boolean))].sort().reverse()
   const visibleRecords = records.filter((record) => {
-    const text = [record.date, record.product, record.site, record.equipment, record.supplier, record.status, record.reference].join(' ').toLocaleLowerCase('fr')
+    const text = [record.date, record.product, record.site, record.equipment, record.supplier, record.status, record.movement, record.intervention, record.reference].join(' ').toLocaleLowerCase('fr')
     return (monthFilter === 'Tous les mois' || record.date?.startsWith(monthFilter)) && text.includes(search.toLocaleLowerCase('fr'))
   }).sort((a, b) => b.date.localeCompare(a.date))
   const editingRecord = records.find((record) => record.id === editingId)
@@ -1604,6 +1608,7 @@ function OperationsLedger({ category }) {
         quantity: findColumn(quantityNames),
         site: findColumn(['site', 'chantier', 'lieu']),
         equipment: findColumn(['engin', 'vehicule', 'equipement', 'machine']),
+        movement: findColumn(['type de mouvement', 'mouvement', 'movement']),
         intervention: findColumn(['intervention', 'operation']),
         supplier: findColumn(category === 'Huiles' ? ['mecanicien', 'fournisseur', 'supplier'] : ['fournisseur', 'supplier']),
         status: findColumn(['statut', 'status', 'approbation']),
@@ -1618,7 +1623,7 @@ function OperationsLedger({ category }) {
         if (dmy) date = `${dmy[3].length === 2 ? '20' + dmy[3] : dmy[3]}-${dmy[2].padStart(2, '0')}-${dmy[1].padStart(2, '0')}`
         const quantity = Number(get('quantity').replace(/[\s\u00a0]/g, '').replace(',', '.'))
         if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(quantity) || quantity <= 0) return null
-        return { id: `${file.name}:${index}:${date}`, date, product: get('product') || category, quantity, site: get('site'), equipment: get('equipment'), supplier: get('supplier'), ...(category === 'Huiles' ? { intervention: get('intervention') } : {}), ...(category === 'Accropodes' ? { status: get('status') || 'Non Approuvée' } : {}), reference: get('reference'), sourceFile: file.name, recordedAt: new Date().toISOString() }
+        return { id: `${file.name}:${index}:${date}`, date, product: get('product') || category, quantity, site: get('site'), equipment: get('equipment'), supplier: get('supplier'), ...(category === 'Huiles' ? { intervention: get('intervention'), movement: get('movement') || 'Consommation' } : {}), ...(category === 'Accropodes' ? { status: get('status') || 'Non Approuvée' } : {}), reference: get('reference'), sourceFile: file.name, recordedAt: new Date().toISOString() }
       }).filter(Boolean)
       if (!imported.length) throw new Error('Aucune ligne valide trouvée dans le fichier.')
       setRecords((current) => [...imported, ...current.filter((record) => record.sourceFile !== file.name)])
@@ -1634,7 +1639,7 @@ function OperationsLedger({ category }) {
 
   return <main className="enrochement-page ledger-page">
     <div className="fuel-title-row"><div><div className="eyebrow">GESTION DES OPÉRATIONS</div><h1>{category}</h1><p>{config.intro}</p></div></div>
-    {category === 'Béton' ? <>
+    {category === 'Huiles' ? <><div className="fuel-summary ledger-summary"><article className="fuel-summary-card"><span>Alimentation de stock</span><strong>{numberFormat.format(oilReceived)} <small>L</small></strong></article><article className="fuel-summary-card"><span>Consommation</span><strong>{numberFormat.format(oilConsumed)} <small>L</small></strong></article><article className="fuel-summary-card"><span>Solde des mouvements</span><strong>{numberFormat.format(oilReceived - oilConsumed)} <small>L</small></strong></article></div></> : category === 'Béton' ? <>
       <section className="enrochement-month-summary-group"><h2>Cumul des volumes</h2><div className="fuel-summary ledger-summary">
         {concreteTypes.map((type) => <article className="fuel-summary-card" key={type}><span>{type}</span><strong>{numberFormat.format(records.filter((record) => concreteTypeOf(record.product) === type.toUpperCase()).reduce((sum, record) => sum + Number(record.quantity || 0), 0))} <small>m³</small></strong></article>)}
         <article className="fuel-summary-card"><span>Total</span><strong>{numberFormat.format(totalQuantity)} <small>m³</small></strong></article>
@@ -1664,7 +1669,7 @@ function OperationsLedger({ category }) {
     </section>
     <section className="panel enrochement-table-panel ledger-history-panel">
       <div className="panel-header enrochement-table-header"><div><h2>Historique</h2><p>{visibleRecords.length} opération{visibleRecords.length === 1 ? '' : 's'} affichée{visibleRecords.length === 1 ? '' : 's'}</p></div><div className="enrochement-filters"><select aria-label="Filtrer par mois" value={monthFilter} onChange={(event) => setMonthFilter(event.target.value)}><option>Tous les mois</option>{monthOptions.map((month) => <option key={month} value={month}>{monthLabel(month)}</option>)}</select><input aria-label="Rechercher une opération" placeholder="Produit, site, engin…" value={search} onChange={(event) => setSearch(event.target.value)} /></div></div>
-      {visibleRecords.length ? <div className="table-scroll"><table><thead><tr><th>Date</th><th>Désignation</th><th>{config.quantityLabel}</th><th>{category === 'Accropodes' ? 'Site' : category === 'Béton' ? 'Chantier' : 'Engin / véhicule'}</th>{category === 'Accropodes' ? <th>Statut</th> : <th>{category === 'Huiles' ? 'Mécanicien' : 'Fournisseur'}</th>}{category === 'Huiles' && <th>Intervention</th>}<th>Référence</th><th>Action</th></tr></thead><tbody>{visibleRecords.map((record) => <tr key={record.id}><td>{new Date(`${record.date}T00:00:00`).toLocaleDateString('fr-TN')}</td><td><strong>{record.product || category}</strong></td><td>{numberFormat.format(record.quantity)} {config.quantityUnit}</td><td>{rowValue(record, category === 'Béton' || category === 'Accropodes' ? 'site' : 'equipment')}</td><td>{rowValue(record, category === 'Accropodes' ? 'status' : 'supplier')}</td>{category === 'Huiles' && <td>{rowValue(record, 'intervention')}</td>}<td>{rowValue(record, 'reference')}</td><td><button className="edit-asset" onClick={() => setEditingId(record.id)}>Modifier</button></td></tr>)}</tbody></table></div> : <div className="empty-history"><span>{category === 'Béton' ? '▤' : '◉'}</span><strong>Aucune opération enregistrée</strong><p>Importe un CSV ou saisis une première opération ci-dessus.</p></div>}
+      {visibleRecords.length ? <div className="table-scroll"><table><thead><tr><th>Date</th><th>Désignation</th><th>{config.quantityLabel}</th><th>{category === 'Accropodes' ? 'Site' : category === 'Béton' ? 'Chantier' : 'Engin / véhicule'}</th>{category === 'Accropodes' ? <th>Statut</th> : <th>{category === 'Huiles' ? 'Mécanicien' : 'Fournisseur'}</th>}{category === 'Huiles' && <><th>Mouvement</th><th>Intervention</th></>}<th>Référence</th><th>Action</th></tr></thead><tbody>{visibleRecords.map((record) => <tr key={record.id}><td>{new Date(`${record.date}T00:00:00`).toLocaleDateString('fr-TN')}</td><td><strong>{record.product || category}</strong></td><td>{numberFormat.format(record.quantity)} {config.quantityUnit}</td><td>{rowValue(record, category === 'Béton' || category === 'Accropodes' ? 'site' : 'equipment')}</td><td>{rowValue(record, category === 'Accropodes' ? 'status' : 'supplier')}</td>{category === 'Huiles' && <><td>{record.movement || 'Consommation'}</td><td>{rowValue(record, 'intervention')}</td></>}<td>{rowValue(record, 'reference')}</td><td><button className="edit-asset" onClick={() => setEditingId(record.id)}>Modifier</button></td></tr>)}</tbody></table></div> : <div className="empty-history"><span>{category === 'Béton' ? '▤' : '◉'}</span><strong>Aucune opération enregistrée</strong><p>Importe un CSV ou saisis une première opération ci-dessus.</p></div>}
     </section>
   </main>
 }
