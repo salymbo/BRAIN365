@@ -690,16 +690,18 @@ function FleetModule() {
         return { id: crypto.randomUUID(), name, reference, category: get('category') || 'À classer', park: get('park'), responsible: get('responsible') || '—', status: statusFromCsv(get('status')), technicalDetails }
       }).filter(Boolean)
       if (!imported.length) throw new Error('Aucun engin avec une désignation valide n’a été trouvé.')
-      const keys = new Set(assets.map((asset) => normalizeCsvHeader(asset.reference === '—' ? asset.name : asset.reference)))
-      const fresh = imported.filter((asset) => {
-        const key = normalizeCsvHeader(asset.reference === '—' ? asset.name : asset.reference)
-        if (keys.has(key)) return false
-        keys.add(key)
-        return true
-      })
-      const skipped = imported.length - fresh.length
-      setAssets((current) => [...fresh, ...current])
-      setImportMessage(fresh.length + ' engin' + (fresh.length === 1 ? '' : 's') + ' importé' + (fresh.length === 1 ? '' : 's') + (skipped ? ', ' + skipped + ' doublon' + (skipped === 1 ? '' : 's') + ' ignoré' + (skipped === 1 ? '' : 's') : '') + ' depuis ' + file.name + '.')
+      const assetKey = (asset) => normalizeCsvHeader(!asset.reference || asset.reference === '—' ? asset.name : asset.reference)
+      const incoming = new Map(imported.map((asset) => [assetKey(asset), asset]))
+      const existingKeys = new Set(assets.map(assetKey))
+      const fresh = [...incoming.values()].filter((asset) => !existingKeys.has(assetKey(asset)))
+      const enrichCount = assets.filter((asset) => incoming.get(assetKey(asset))?.technicalDetails?.length).length
+      setAssets((current) => [...fresh, ...current.map((asset) => {
+        const update = incoming.get(assetKey(asset))
+        if (!update?.technicalDetails?.length) return asset
+        const details = new Map([...(asset.technicalDetails || []), ...update.technicalDetails])
+        return { ...asset, technicalDetails: [...details] }
+      })])
+      setImportMessage(fresh.length + ' engin(s) ajouté(s), ' + enrichCount + ' fiche(s) technique(s) complétée(s) depuis ' + file.name + '.')
     } catch (error) {
       setImportMessage('Import impossible : ' + error.message)
     } finally {
