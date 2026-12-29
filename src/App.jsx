@@ -1099,7 +1099,7 @@ function replacementPeriodRecords(records) {
   const imported = records.filter((record) => record.replacementPeriod === '2026-09-01')
   const lastImportedDate = imported.reduce((latest, record) => record.date > latest ? record.date : latest, '2026-09-01')
   return records.filter((record) => record.date >= '2026-09-01' && (
-    record.replacementPeriod === '2026-09-01' || record.date > lastImportedDate
+    record.replacementPeriod === '2026-09-01' || record.supplementalImport === true || record.date > lastImportedDate
   ))
 }
 
@@ -1122,6 +1122,7 @@ function EnrochementModule() {
 
   useEffect(() => {
     localStorage.setItem(storageKey, JSON.stringify(records))
+    window.dispatchEvent(new Event('brain365-enrochement-updated'))
   }, [records])
 
   useEffect(() => {
@@ -1296,7 +1297,7 @@ function EnrochementModule() {
         URL.revokeObjectURL(url)
         setRecords((current) => normalizeEnrochementRecords([...imported.map((record) => ({ ...record, replacementPeriod: '2026-09-01' })), ...current.filter((record) => record.date < '2026-09-01' || record.date > lastDate)]))
       } else {
-        setRecords((current) => normalizeEnrochementRecords([...imported, ...current.filter((record) => record.sourceFile !== file.name && !importedIds.has(enrochementTripKey(record)))]))
+        setRecords((current) => normalizeEnrochementRecords([...imported.map((record) => ({ ...record, supplementalImport: true })), ...current.filter((record) => record.sourceFile !== file.name && !importedIds.has(enrochementTripKey(record)))]))
       }
       setMonthFilter('Tous les mois')
       setPage(1)
@@ -1797,6 +1798,14 @@ function App() {
 }
 
 function DashboardApp({ session, onLogout, syncStatus, syncError }) {
+  const [, refreshEnrochement] = useState(0)
+  useEffect(() => {
+    const refresh = () => refreshEnrochement((value) => value + 1)
+    const onStorage = (event) => { if (!event.key || event.key === 'sotutrasm-enrochement-trips') refresh() }
+    window.addEventListener('brain365-enrochement-updated', refresh)
+    window.addEventListener('storage', onStorage)
+    return () => { window.removeEventListener('brain365-enrochement-updated', refresh); window.removeEventListener('storage', onStorage) }
+  }, [])
   const [todayLabel, setTodayLabel] = useState(() => new Intl.DateTimeFormat('fr-TN', { timeZone: 'Africa/Tunis', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date()))
   useEffect(() => {
     const updateDate = () => setTodayLabel(new Intl.DateTimeFormat('fr-TN', { timeZone: 'Africa/Tunis', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date()))
