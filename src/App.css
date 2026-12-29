@@ -123,3 +123,6 @@ nav { margin-top:35px; }.nav-caption { margin-bottom:11px; }.nav-item { width:10
 .fuel-collapsible > summary i { font-style:normal; font-size:1.6rem; color:#315a90; transition:transform .15s; }
 .fuel-collapsible[open] > summary i { transform:rotate(180deg); }
 .fuel-collapse-content { padding-top:18px; }
+
+.identity-card .identity-photo { width: min(100%, 520px); height: 290px; object-fit: contain; }
+@media (max-width: 760px) { .identity-card .identity-photo { width: 100%; height: 220px; } }
