@@ -623,6 +623,8 @@ function FleetModule() {
     window.setTimeout(() => setMessage(''), 3000)
   }
 
+  const fleetTechnicalLabels = ["N° de parc","Marque","Modèle","N° de série / châssis","Année de mise en service","Poids opérationnel","Poids à vide moyen","Puissance moteur","Moteur","Capacité de charge","Dimensions (L × l × H)","Configuration des essieux","Réservoir","Carburant"]
+
   async function saveAssetChanges(event) {
     event.preventDefault()
     const form = new FormData(event.currentTarget)
@@ -635,6 +637,7 @@ function FleetModule() {
         park: form.get('park') || '',
         responsible: form.get('responsible') || '—',
         status: form.get('status'),
+        technicalDetails: fleetTechnicalLabels.map((label, index) => [label, String(form.get('technical-' + index) || '').trim()]).filter(([, value]) => value),
         ...(photoFile?.size ? { photo: await resizeAssetPhoto(photoFile) } : {}),
       }
       setAssets((current) => current.map((asset) => asset.id === editingId ? { ...asset, ...changes } : asset))
@@ -766,6 +769,7 @@ function FleetModule() {
             <label>Parc<select name="park" defaultValue={editingAsset.park || ''} required><option value="" disabled>Choisir un parc</option>{assetParks.map((park) => <option key={park}>{park}</option>)}</select></label>
             <label>Conducteur / responsable<select name="responsible" defaultValue={editingAsset.responsible === '—' ? '' : editingAsset.responsible}><option value="">Choisir un nom (facultatif)</option>{driverOptions.map((driver) => <option key={driver}>{driver}</option>)}</select></label>
             <label>État<select name="status" defaultValue={editingAsset.status}>{assetStatuses.map((status) => <option key={status}>{status}</option>)}</select></label>
+            {fleetTechnicalLabels.map((label, index) => <label key={label}>{label}<input name={'technical-' + index} defaultValue={(editingAsset.technicalDetails?.length ? editingAsset.technicalDetails : fleetIdentityForAsset(editingAsset.name)).find(([field]) => field === label)?.[1] || ''} /></label>)}
             <label>Changer la photo <span className="optional">(facultatif)</span><input name="photo" type="file" accept="image/*" /></label>
             <button type="submit" className="primary-button">Enregistrer les modifications</button>
           </div>
@@ -787,7 +791,7 @@ function FleetModule() {
         {message && <p className="import-message" role="status">{message}</p>}
         {importMessage && <p className="import-message" role="status">{importMessage}</p>}
       </section>
-      {selectedAsset && <div className="identity-overlay" role="presentation" onClick={(event) => { if (event.target === event.currentTarget) setSelectedAssetId(null) }}><article className="identity-card" role="dialog" aria-modal="true" aria-labelledby="identity-title"><button type="button" className="identity-close" aria-label="Fermer la fiche" onClick={() => setSelectedAssetId(null)}>×</button><div className="eyebrow">FICHE IDENTITÉ DE L’ENGIN</div><h2 id="identity-title">{selectedAsset.name}</h2>{selectedAssetPhoto && <img className="identity-photo" src={selectedAssetPhoto} alt={`Photo de ${selectedAsset.name}`} />}<section><h3>Informations du parc</h3><dl className="identity-details"><div><dt>Immatriculation / référence</dt><dd>{selectedIdentityReference}</dd></div><div><dt>Catégorie</dt><dd>{selectedIdentityCategory}</dd></div><div><dt>Parc</dt><dd>{selectedAsset.park || '—'}</dd></div><div><dt>Conducteur / responsable</dt><dd>{selectedAsset.responsible && selectedAsset.responsible !== '—' ? selectedAsset.responsible : selectedIdentityValue('Responsable / conducteur') || '—'}</dd></div><div><dt>État</dt><dd>{selectedAsset.status || 'À confirmer'}</dd></div></dl></section>{selectedIdentityDetails.length > 0 ? <section className="identity-technical"><h3>Caractéristiques et détails techniques</h3><dl className="identity-details">{selectedIdentityDetails.filter(([label]) => !['Responsable / conducteur', 'Immatriculation', 'Type d’engin'].includes(label)).map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></section> : <p className="identity-missing-details">Aucune fiche technique correspondante n’a été identifiée dans le classeur fourni.</p>}</article></div>}
+      {selectedAsset && <div className="identity-overlay" role="presentation" onClick={(event) => { if (event.target === event.currentTarget) setSelectedAssetId(null) }}><article className="identity-card" role="dialog" aria-modal="true" aria-labelledby="identity-title"><button type="button" className="identity-close" aria-label="Fermer la fiche" onClick={() => setSelectedAssetId(null)}>×</button><div className="eyebrow">FICHE IDENTITÉ DE L’ENGIN</div><h2 id="identity-title">{selectedAsset.name}</h2>{selectedAssetPhoto && <img className="identity-photo" src={selectedAssetPhoto} alt={`Photo de ${selectedAsset.name}`} />}<section><h3>Informations du parc</h3><dl className="identity-details"><div><dt>Immatriculation / référence</dt><dd>{selectedIdentityReference}</dd></div><div><dt>Catégorie</dt><dd>{selectedIdentityCategory}</dd></div><div><dt>Parc</dt><dd>{selectedAsset.park || '—'}</dd></div><div><dt>Conducteur / responsable</dt><dd>{selectedAsset.responsible && selectedAsset.responsible !== '—' ? selectedAsset.responsible : selectedIdentityValue('Responsable / conducteur') || '—'}</dd></div><div><dt>État</dt><dd>{selectedAsset.status || 'À confirmer'}</dd></div></dl></section>{selectedIdentityDetails.length > 0 ? <section className="identity-technical"><h3>Caractéristiques et détails techniques</h3><dl className="identity-details">{selectedIdentityDetails.filter(([label]) => !['Responsable / conducteur', 'Immatriculation', 'Type d’engin'].includes(label)).map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></section> : <p className="identity-missing-details">Aucun détail technique renseigné. Utilisez Modifier dans la liste du matériel pour compléter cette fiche.</p>}</article></div>}
     </div>
   )
 }
