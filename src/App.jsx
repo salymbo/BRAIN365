@@ -685,7 +685,9 @@ function FleetModule() {
         if (!name) return null
         const referenceValue = get('reference')
         const reference = /^(-|—|n\/a)$/i.test(referenceValue) ? '—' : referenceValue || '—'
-        return { id: crypto.randomUUID(), name, reference, category: get('category') || 'À classer', park: get('park'), responsible: get('responsible') || '—', status: statusFromCsv(get('status')) }
+        const technicalLabels = ['N° de parc', 'Marque', 'Modèle', 'N° de série / châssis', 'Année de mise en service', 'Poids opérationnel', 'Poids à vide moyen', 'Puissance moteur', 'Moteur', 'Capacité de charge', 'Dimensions (L × l × H)', 'Configuration des essieux', 'Réservoir', 'Carburant']
+        const technicalDetails = technicalLabels.map((label) => [label, (cells[headers.indexOf(normalizeCsvHeader(label))] || '').trim()]).filter(([, value]) => value)
+        return { id: crypto.randomUUID(), name, reference, category: get('category') || 'À classer', park: get('park'), responsible: get('responsible') || '—', status: statusFromCsv(get('status')), technicalDetails }
       }).filter(Boolean)
       if (!imported.length) throw new Error('Aucun engin avec une désignation valide n’a été trouvé.')
       const keys = new Set(assets.map((asset) => normalizeCsvHeader(asset.reference === '—' ? asset.name : asset.reference)))
@@ -724,7 +726,7 @@ function FleetModule() {
   const pendingCount = assets.filter((asset) => asset.status === 'À confirmer').length
   const editingAsset = assets.find((asset) => asset.id === editingId)
   const selectedAsset = assets.find((asset) => asset.id === selectedAssetId)
-  const selectedIdentityDetails = selectedAsset ? fleetIdentityForAsset(selectedAsset.name) : []
+  const selectedIdentityDetails = selectedAsset ? (selectedAsset.technicalDetails?.length ? selectedAsset.technicalDetails : fleetIdentityForAsset(selectedAsset.name)) : []
   const selectedAssetPhoto = selectedAsset ? selectedAsset.photo || fleetPhotoForName(selectedAsset.name) : ''
   const selectedIdentityValue = (label) => selectedIdentityDetails.find(([field]) => field === label)?.[1]
   const selectedIdentityReference = selectedAsset?.reference && selectedAsset.reference !== '—' ? selectedAsset.reference : selectedIdentityValue('Immatriculation') || selectedIdentityValue('N° de parc') || '—'
